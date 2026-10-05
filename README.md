@@ -1,42 +1,105 @@
 # Unassume
 
-**Stop your AI agent from guessing.**
-
-Local-first. Bring your own key. Clarify the brief → get a verified prompt you can paste into Claude, Codex, Gemini, Cursor, or any agent.
+**AI keeps inventing requirements you never approved.**  
+Unassume makes it **ask before it builds** — then answers in-app **or** exports a verified prompt for Claude, ChatGPT, Gemini, Cursor, Codex.
 
 [![Gold set](https://github.com/huytr91/unassume/actions/workflows/gold.yml/badge.svg)](https://github.com/huytr91/unassume/actions/workflows/gold.yml)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-green)
-![Local](https://img.shields.io/badge/local--first-BYOK-orange)
+![BYOK](https://img.shields.io/badge/BYOK-local%20app-orange)
+![Model-first](https://img.shields.io/badge/interview-model--first-purple)
 
 ---
 
-### You
+## The problem
+
+LLMs are great at replying. They are bad at asking the right questions.
+
+You type:
 
 > Build me a customer management app.
 
-### Normal AI
+Raw Claude / ChatGPT / Gemini often answers:
 
-> Sure! I'll use PostgreSQL…  
-> I'll add Google login…  
-> I'll make it multi-tenant…  
-> I'll use React…
+> Sure — PostgreSQL, Google login, multi-tenant, React…
 
-→ **ASSUMES** ❌ ❌ ❌ ❌ ❌
+You never approved those. You still inherit them.
 
-### Unassume
+Copy-pasting a “better prompt” into another tab every time is also friction. Unassume is built to sit **in front of** (and later **inside**) the AI apps you already use.
 
-Before building:
+---
 
-1. Who are the users?
-2. What does "customer" mean?
-3. Do customers log in?
-4. What data must be stored?
-5. Who can edit / delete?
+## The fix
 
-→ **VERIFIED BRIEF** → paste into any AI
+**Unassume is the clarify → verify → generate layer** before an agent builds.
 
-![Unassume flow — interview, answer, portable prompt](docs/images/unassume-flow.png)
+1. You paste a vague brief  
+2. **Model-first interview** — the model proposes clarifying questions; local rules keep them meta (no domain quiz) and ≤4  
+3. You confirm facts  
+4. You get an **in-app answer** **plus** a one-click **portable prompt** for any other AI  
+
+Optional: use a **smaller/faster model to ask**, a **stronger model to answer**.
+
+![Unassume flow — interview → verified brief → portable prompt](docs/images/unassume-flow.png)
+
+---
+
+## Who it is for
+
+**PMs, founders, and developers** who use Claude / ChatGPT / Gemini / Cursor / Codex to prototype apps, write specs, or ship features — and are tired of AI inventing scope.
+
+Not an agent builder (Dify / Crew). Not a chatbot wrapper.  
+**The missing step between a vague prompt and actual building.**
+
+---
+
+## Use it where your AI already lives (roadmap)
+
+Today: local web app (BYOK) → clarify → answer **or** copy portable prompt.
+
+**Designed to become a thin extension / connector** so you do not keep exporting prompts by hand:
+
+| Target | Idea |
+| --- | --- |
+| ChatGPT / Claude.ai / Gemini | Browser extension: capture the draft → Unassume interview → inject verified brief back into the chat |
+| Cursor / VS Code | Side panel or slash-command: clarify the task before Agent/Composer runs |
+| OpenAI / Anthropic / OpenRouter apps | Deep link / SDK: `unassume://clarify?…` or embed the portable-prompt schema |
+
+Fork / customize the interview + portable-prompt schema for your stack — save the round-trip of “write here → copy → paste there.”  
+Schema today: [`schemas/portable-prompt.schema.json`](schemas/portable-prompt.schema.json)
+
+Contributions welcome for the first extension adapters.
+
+---
+
+## Why this is different
+
+| Typical LLM chat | Unassume |
+| --- | --- |
+| Invents missing requirements | Asks before it builds |
+| One opaque reply | Answer + verified portable prompt |
+| Template questions only | **Model-first** questions + local safety filter |
+| Cloud memory / training risk | Local app, BYOK, ★ hints stay on **this device** |
+
+- **CLEAR gate** — deterministic “is the brief clear?” rules (CI: `npm run test:gold`)  
+- **Anti subject-quiz** — clarifies *your* brief, does not quiz domain trivia  
+- **Dual-model option** — clarify model ≠ answer model  
+- **Works with** Claude, ChatGPT, Gemini, Cursor, Codex, OpenRouter, Ollama, …
+
+---
+
+## Proof (offline benchmark)
+
+Maintainer seed + hard ambiguity set — plans must interview, must not quiz, must hit golden meta slots:
+
+| Batch | Result |
+| --- | --- |
+| B01–B28 | 26× Unassume wins avoid-assumption · 2× tie (ordinary Q&A) |
+| H01–H20 | **20/20** golden-slot PASS (hotel, ads, legal, OCR, DB cleanup, …) |
+| Full suite | **48/48** offline compare PASS |
+| Gold CI | **27/27** CLEAR / plan / anti-quiz / ordinary / merge |
+
+Details: [`benchmark/BENCHMARK.md`](benchmark/BENCHMARK.md) · cases in [`benchmark/cases/`](benchmark/cases/)
 
 ---
 
@@ -47,13 +110,13 @@ Before building:
 | | Raw chat | Unassume |
 | --- | --- | --- |
 | What happens | Invents Postgres, Google login, multi-tenant, React | Asks who users are, what “customer” means, login?, data, who can edit |
-| Risk | You inherit guesses you never approved | You only ship what you confirmed |
-| Output | One opaque answer | Answer **+** portable prompt for Claude / Codex / Gemini |
+| Risk | You ship guesses you never approved | You only ship what you confirmed |
+| Output | One opaque answer | Answer **+** portable prompt |
 
 ### Sample portable prompt (verified)
 
 ```text
-Thực hiện brief sau đây. Chỉ dùng phần đã xác nhận. Không bịa.
+Execute the brief below. Use only confirmed items. Do not invent.
 
 OBJECTIVE
 Build a CRM for small retail shops
@@ -72,13 +135,13 @@ INSTRUCTIONS TO DOWNSTREAM AI
 - Use only CONFIRMED REQUIREMENTS. Do not invent figures, sources, or side-effects.
 ```
 
-Full machine-readable example: [`schemas/examples/portable-prompt.verified.json`](schemas/examples/portable-prompt.verified.json)
+Machine-readable: [`schemas/examples/portable-prompt.verified.json`](schemas/examples/portable-prompt.verified.json)
 
 ---
 
-## Try it (30 seconds)
+## Try it (local, ~30 seconds)
 
-**Node.js 20+**
+**Node.js 20+** · or double-click `start-unassume.bat` on Windows.
 
 ```bash
 cd web
@@ -86,41 +149,27 @@ npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:3500](http://127.0.0.1:3500) → connect a provider (BYOK) → describe what you need → copy **Prompt mang đi** into another AI.
+Open [http://127.0.0.1:3500](http://127.0.0.1:3500) → connect a provider (bring your own key) → paste a vague brief.
 
----
+In **Kết nối model** you can pick:
 
-## Why this exists
+- **Model trả lời** — generates the answer  
+- **Model làm rõ** (optional) — runs the interview (Call A)
 
-| Typical LLM chat | Unassume |
-| --- | --- |
-| Fills in missing requirements for you | Asks before it builds |
-| One opaque reply | Answer **+** one-click portable prompt |
-| Cloud memory / training risk | Personal hints stay on **this device** |
-
-Unassume is **not** an agent builder. It is the **clarify → verified brief** layer you run *before* agents execute.
-
----
-
-## What you get
-
-- **Clarify before generate** — local packs first, then optional model interview (meta brief only)
-- **CLEAR gate** — deterministic rules, not model vibes (`npm run test:gold`)
-- **No domain quizzes** — asks about *your* brief, not “what causes gold prices to fall?”
-- **Always useful** — answer with stated assumptions; never a dead-end refusal
-- **Portable prompt** — one paste for Claude / Codex / Gemini / Cursor
-- **BYOK** — OpenRouter, OpenAI, Anthropic, Google, DeepSeek, Qwen, Kimi, Ollama
-
----
-
-## How it works
+Then copy **Prompt mang đi** into Claude / ChatGPT / Gemini / Cursor — or keep the answer in Unassume.
 
 ```text
-Your request
-  → Interview (who / what / constraints — not guessing)
-  → VERIFIED BRIEF (facts you confirmed)
-  → Answer + copy-once prompt for any other AI
+vague request → model-first interview → VERIFIED BRIEF → answer and/or paste into any AI
 ```
+
+---
+
+## Privacy (BYOK)
+
+- **Remember connection (default on):** key stored **plaintext in `localStorage` on this device** so you do not reconnect every visit. Never uploaded by Unassume. Server binds **`127.0.0.1` only** + CSP.  
+- Untick Remember → key lives in the tab session only.  
+- Personal ★ hints stay on-device; injection-like values are filtered before ★ / verified briefs.  
+- No cloud telemetry for product training.
 
 ---
 
@@ -128,52 +177,25 @@ Your request
 
 ```bash
 cd web
-npm run test:gold      # CLEAR / plan / anti-quiz regression (CI)
-npm run test:compare   # offline Unassume vs raw for human judging
+npm run test:gold      # CLEAR / plan / anti-quiz / ordinary (CI)
+npm run test:compare   # offline Unassume vs raw (+ hard H01–H20)
+npm run test:compare -- --file=hard-ambiguity-20.json
+npm run test:live -- --model qwen2.5:3b --limit 4   # Ollama live interview + answer
 ```
 
 ---
 
-## Integrate as a layer
+## Integrate / dig deeper
 
-- Schema: [`schemas/portable-prompt.schema.json`](schemas/portable-prompt.schema.json)
-- Examples: [`schemas/examples/`](schemas/examples/)
-  - `portable-prompt.verified.json` — CLEAR (`label: VERIFIED`)
-  - `portable-prompt.passthrough.json` — early proceed (`UNVERIFIED_PARTIAL`)
-
----
-
-## Benchmark
-
-See [`benchmark/BENCHMARK.md`](benchmark/BENCHMARK.md). Seed **B01–B28** (`seeded_by: maintainer`). Community cases via the **Benchmark case** issue template.
-
----
-
-## Privacy
-
-- **Remember connection (default on):** API key is stored **plaintext in `localStorage` on this device** so you do not reconnect every visit. Unassume never uploads the key. Dev server binds **`127.0.0.1` only** and sends a strict **CSP**. Untick Remember to keep the key in the tab session only.
-- Personal ★ hints: `localStorage` on this device; injection-like values are filtered out before ★ boost and before verified briefs
-- No cloud telemetry for product training
-
----
-
-## Project layout
+- Portable prompt schema: [`schemas/portable-prompt.schema.json`](schemas/portable-prompt.schema.json)  
+- Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · SPEC: [`docs/SPEC.md`](docs/SPEC.md)  
+- Launch copy (headlines + social posts): [`docs/LAUNCH_COPY.md`](docs/LAUNCH_COPY.md)
 
 ```text
-web/                 Vite + React UI and local API (port 3500)
-  server/rag/        Ontology, packs, CLEAR, Call A policy, gold set
-docs/                Architecture and SPEC
-schemas/             Portable prompt JSON Schemas
-benchmark/           Seed cases + human rubric
+web/          UI + local API (port 3500)
+benchmark/    Seed + hard cases + human rubric
+schemas/      Portable prompt JSON Schema
 ```
-
----
-
-## Docs
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [SPEC](docs/SPEC.md)
-- [Portable prompt schema](schemas/portable-prompt.schema.json)
 
 ---
 
@@ -185,6 +207,8 @@ npm run test:gold
 npm run test:compare
 npm run build
 ```
+
+Extension / deep-link adapters for ChatGPT, Claude, Cursor, and similar apps are explicitly in scope — open an issue or PR if you are building one.
 
 ---
 

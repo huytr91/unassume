@@ -1,5 +1,6 @@
 import { localFallbackFromPlanner } from './rag/fallback.ts'
 import {
+  CALL_A_ALLOWED_SLOTS,
   CALL_A_SYSTEM,
   filterCallAQuestions,
   mergeCallAQuestions,
@@ -99,8 +100,14 @@ Return ONE JSON object only:
   "adequacy": "sufficient" | "needs_more"
 }
 
-adequacy = "needs_more" means the answer is useful but would get sharper with more brief details (subject/audience/channel). Still include a full answer.
+adequacy = "needs_more" means the answer is useful but would get sharper with more brief details. Still include a full answer.
 adequacy = "sufficient" means confirmed facts already support a solid deliverable.
+
+CRITICAL for structuredRequest / verifiedPrompt:
+- OBJECTIVE must be the user's originalRequest text verbatim (never replace with option labels like "Ra quyết định" / "Make a decision").
+- CONFIRMED REQUIREMENTS = only userConfirmedFacts.
+- UNRESOLVED ITEMS = real open gaps (never claim "none" if the answer still needs clarifying questions).
+- Do not invent stacks, files, emails, or process steps the user did not confirm.
 
 structuredRequest — plain text with these section headers (only facts the user confirmed; do not invent Fed/VIX/news claims):
 OBJECTIVE, CONFIRMED REQUIREMENTS, CONSTRAINTS, UNRESOLVED ITEMS, OUTPUT REQUIREMENTS, INSTRUCTIONS TO DOWNSTREAM AI.
@@ -134,14 +141,28 @@ function buildStructuredFallback(
   confirmed: Fact[],
   locale: 'vi' | 'en',
   mode: 'verified' | 'passthrough',
+  unresolvedItems: string[] = [],
 ): string {
-  const lines = confirmed.map((f) => `- ${f.label}: ${f.value}`).join('\n') || '(none)'
-  const unresolved = confirmed.length < 2
-    ? (locale === 'vi' ? 'Một số chi tiết brief chưa được người dùng xác nhận.' : 'Some brief details were not confirmed by the user.')
-    : (locale === 'vi' ? 'Không có — hoặc chỉ các mục người dùng đã để mở.' : 'None — or only items the user left open.')
+  const lines = confirmed.map((f) => `- ${f.label}: ${f.value}`).join('\n')
+    || (locale === 'vi' ? '- (chưa có fact nào được xác nhận)' : '- (no confirmed facts yet)')
+  const unresolved = unresolvedItems.length
+    ? unresolvedItems.map((u) => `- ${u}`).join('\n')
+    : (locale === 'vi'
+      ? '- Không còn mục mở tường minh — vẫn chỉ dùng fact đã xác nhận; thiếu thì hỏi lại.'
+      : '- No explicit open items — still use confirmed facts only; ask if material gaps remain.')
   const instr = locale === 'vi'
-    ? 'Chỉ dùng CONFIRMED REQUIREMENTS. Không bịa số liệu, nguồn, hay side-effect. Thiếu dữ liệu thực tế thì nêu giả định / hỏi thêm — vẫn đưa khung hữu ích.'
-    : 'Use only CONFIRMED REQUIREMENTS. Do not invent figures, sources, or side-effects. If real data is missing, state assumptions / ask — still give a useful framework.'
+    ? [
+      '- OBJECTIVE là yêu cầu gốc của user — không thay bằng nhãn kiểu “Ra quyết định”.',
+      '- Chỉ dùng CONFIRMED REQUIREMENTS. Không bịa số liệu, nguồn, stack, hay side-effect.',
+      '- Nếu UNRESOLVED còn mục: nêu giả định ngắn hoặc hỏi trước khi khẳng định.',
+      '- Trả lời hữu ích (khung / checklist / bước), không refusal-only.',
+    ].join('\n')
+    : [
+      '- OBJECTIVE is the user\'s original request — do not replace it with labels like “Make a decision”.',
+      '- Use only CONFIRMED REQUIREMENTS. Do not invent figures, sources, stacks, or side-effects.',
+      '- If UNRESOLVED has items: state a short assumption or ask before asserting.',
+      '- Deliver a useful framework/checklist — never refusal-only.',
+    ].join('\n')
   return [
     'OBJECTIVE',
     request.trim(),
@@ -151,30 +172,66 @@ function buildStructuredFallback(
     '',
     'CONSTRAINTS',
     mode === 'passthrough'
-      ? (locale === 'vi' ? 'Brief làm rõ một phần — không bịa phần còn thiếu.' : 'Partial clarification — do not invent missing pieces.')
-      : (locale === 'vi' ? 'Không bịa yêu cầu chưa được xác nhận.' : 'Do not invent unconfirmed requirements.'),
+      ? (locale === 'vi' ? '- Brief làm rõ một phần — không bịa phần còn thiếu.' : '- Partial clarification — do not invent missing pieces.')
+      : (locale === 'vi' ? '- Không bịa yêu cầu chưa được xác nhận.' : '- Do not invent unconfirmed requirements.'),
     '',
     'UNRESOLVED ITEMS',
     unresolved,
     '',
     'OUTPUT REQUIREMENTS',
-    locale === 'vi' ? 'Trả lời rõ, có cấu trúc; nêu giả định nếu cần.' : 'Clear structured answer; state assumptions if needed.',
+    locale === 'vi' ? '- Trả lời rõ, có cấu trúc; nêu giả định nếu cần.' : '- Clear structured answer; state assumptions if needed.',
     '',
     'INSTRUCTIONS TO DOWNSTREAM AI',
     instr,
   ].join('\n')
 }
 
-function isWeakPortablePrompt(prompt: string, request: string): boolean {
-  const p = prompt.trim()
-  const r = request.trim()
-  if (!p) return true
-  if (p.length < 100) return true
-  if (p === r) return true
-  // Mostly just the raw question
-  if (r.length >= 8 && p.replace(/\s+/g, ' ').includes(r) && p.length < r.length + 60) return true
-  if (!/OBJECTIVE|CONFIRMED REQUIREMENTS|INSTRUCTIONS/i.test(p)) return true
-  return false
+function buildHowToFrameworkFallback(
+  request: string,
+  confirmed: Fact[],
+  locale: 'vi' | 'en',
+): string {
+  const facts = confirmed.map((f) => `- ${f.label}: ${f.value}`).join('\n') || '(none)'
+  if (locale === 'vi') {
+    return [
+      `Giả định: bạn đang cần hướng dẫn thực dụng cho yêu cầu “${request.trim()}”.`,
+      'Khung làm việc (điền chi tiết của bạn vào từng bước):',
+      '1) Định nghĩa: trong ngữ cảnh của bạn, thuật ngữ/tài liệu này gồm những mục bắt buộc nào?',
+      '2) Thu thập đầu vào: người liên quan, dữ liệu, mẫu cũ (nếu có).',
+      '3) Phác thảo cấu trúc: mục lục / các phần tiêu chuẩn.',
+      '4) Điền nội dung theo từng phần; đánh dấu chỗ còn thiếu.',
+      '5) Rà soát: ai duyệt, tiêu chí “xong”, phiên bản lưu trữ.',
+      '',
+      'Checklist hành động ngay:',
+      '- Viết 5–7 mục lục dự kiến',
+      '- Liệt kê 3 nguồn/đầu vào bạn đã có',
+      '- Đánh dấu mục nào bắt buộc vs tùy chọn',
+      '',
+      'Đã ghi nhận từ brief:',
+      facts,
+      '',
+      'Phần còn mở: bổ sung định nghĩa chính xác + ví dụ mẫu nếu muốn bản cụ thể hơn.',
+    ].join('\n')
+  }
+  return [
+    `Assumption: you need a practical guide for “${request.trim()}”.`,
+    'Working framework (fill in your specifics):',
+    '1) Define required sections in your context.',
+    '2) Gather inputs: stakeholders, data, prior templates.',
+    '3) Outline the structure.',
+    '4) Draft each section; mark gaps.',
+    '5) Review: who approves, done criteria, versioning.',
+    '',
+    'Act now:',
+    '- Draft a 5–7 item outline',
+    '- List 3 inputs you already have',
+    '- Mark must-have vs optional',
+    '',
+    'Confirmed from brief:',
+    facts,
+    '',
+    'Open: add precise definition + a sample if you want a more concrete draft.',
+  ].join('\n')
 }
 
 function buildPortablePrompt(structured: string, locale: 'vi' | 'en'): string {
@@ -340,12 +397,17 @@ async function callA(args: {
         content: JSON.stringify({
           originalRequest: args.request,
           intent: args.intent,
-          pack: args.packId,
+          packHint: args.packId,
           alreadyConfirmed: args.confirmed,
-          seedQuestionIds: args.seedQuestions.map((q) => q.id),
+          seedQuestions: args.seedQuestions.map((q) => ({
+            id: q.id,
+            label: q.label,
+            text: q.text,
+            options: q.options,
+          })),
           allowedSlotIds: args.allowedSlotIds,
           instruction:
-            'Ask ONLY meta brief questions for allowedSlotIds. Never quiz subject-matter knowledge.',
+            'Model-first: pick 1–4 best allowedSlotIds for THIS request. Rewrite seedQuestions to fit. Never quiz subject-matter knowledge.',
         }, null, 2),
       },
     ],
@@ -353,14 +415,37 @@ async function callA(args: {
   const parsed = parseModelQuestions(extractJson(content))
   const filtered = filterCallAQuestions(parsed, args.allowedSlotIds)
   if (filtered.length) return filtered
-  // Model empty or all quizzes stripped → deterministic meta
   return metaQuestionsForSlots(args.allowedSlotIds, detectLocale(args.request))
+}
+
+function clarifyAllowlist(args: {
+  seedIds: string[]
+  missingSlots: string[]
+  packSlots?: string[]
+}): string[] {
+  const ids = new Set<string>()
+  const core = ['objective', 'scope', 'output', 'constraints', 'audience', 'evidence', 'success']
+  for (const id of [
+    ...args.seedIds,
+    ...args.missingSlots,
+    ...(args.packSlots ?? []),
+    ...core,
+  ]) {
+    if (CALL_A_ALLOWED_SLOTS.has(id)) ids.add(id)
+  }
+  // If still thin (no pack / empty seed), open full allowlist so Call A can choose
+  if (ids.size < 4) {
+    for (const id of CALL_A_ALLOWED_SLOTS) ids.add(id)
+  }
+  return [...ids]
 }
 
 export async function runInterviewTurn(args: {
   provider: ProviderId
   apiKey: string
   model: string
+  /** Optional model for Call A (clarify); defaults to model. */
+  clarifyModel?: string
   request: string
   answers: Answer[]
   confirmed: Fact[]
@@ -371,6 +456,7 @@ export async function runInterviewTurn(args: {
   signal?: AbortSignal
 }): Promise<InterviewTurn> {
   const hints = args.personalHints ?? []
+  const clarifyModel = (args.clarifyModel ?? args.model).trim() || args.model
   const labelMap = new Map<string, string>()
   for (const f of args.confirmed) labelMap.set(f.id, f.label)
   const confirmed = mergeConfirmed(args.confirmed, args.answers, labelMap)
@@ -424,14 +510,22 @@ export async function runInterviewTurn(args: {
 
     let questions = plan.questions.map(toInterview)
     let source: InterviewTurn['source'] = plan.source === 'rag' ? 'rag' : plan.source === 'fallback' ? 'fallback' : 'rag'
-    const allowedSlotIds = plan.missingSlots.length
-      ? plan.missingSlots
-      : plan.questions.map((q) => q.id)
+    const seedIds = plan.questions.map((q) => q.id)
+    const allowedSlotIds = clarifyAllowlist({
+      seedIds,
+      missingSlots: plan.missingSlots,
+      packSlots: plan.pack?.questions.map((q) => q.slot),
+    })
 
     if (plan.needsModelInterview) {
       try {
         const modelQs = await callA({
-          ...args,
+          provider: args.provider,
+          apiKey: args.apiKey,
+          model: clarifyModel,
+          request: args.request,
+          chat: args.chat,
+          signal: args.signal,
           confirmed,
           intent: plan.intent,
           packId: plan.pack?.id ?? null,
@@ -440,15 +534,17 @@ export async function runInterviewTurn(args: {
         })
         const merged = mergeCallAQuestions(plan.questions, modelQs, allowedSlotIds)
         questions = merged.map(toInterview)
-        source = plan.questions.length && modelQs.length ? 'merged' : modelQs.length ? 'model' : source
+        source = modelQs.length
+          ? (plan.questions.length ? 'merged' : 'model')
+          : source
       } catch (error) {
         if (args.signal?.aborted) throw error
-        questions = ensureQuestions(questions, args.request, allowedSlotIds)
+        questions = ensureQuestions(questions, args.request, seedIds.length ? seedIds : allowedSlotIds)
         source = 'fallback'
       }
     }
 
-    questions = ensureQuestions(questions, args.request, allowedSlotIds)
+    questions = ensureQuestions(questions, args.request, seedIds.length ? seedIds : allowedSlotIds)
 
     return {
       status: 'NOT_CLEAR',
@@ -492,27 +588,47 @@ export async function runInterviewTurn(args: {
   const follow = planFollowUps(args.request, answerSlots, hints)
   let questions = follow.questions.map(toInterview)
   let source: InterviewTurn['source'] = follow.questions.length ? 'rag' : 'fallback'
-  const allowedSlotIds = follow.missingSlots.length
+  const seedIds = follow.questions.map((q) => q.id)
+  const narrow = follow.missingSlots.length
     ? follow.missingSlots
     : scored.missingBlocking.length
       ? scored.missingBlocking
       : ['scope', 'output', 'constraints']
+  const allowedSlotIds = clarifyAllowlist({
+    seedIds,
+    missingSlots: narrow,
+    packSlots: pack?.questions.map((q) => q.slot),
+  })
 
-  // Prefer local meta before Call A — passthrough is never automatic here
+  // Seed local meta if empty — Call A still runs (model-first)
   if (!questions.length) {
-    questions = ensureQuestions([], args.request, allowedSlotIds)
+    questions = ensureQuestions([], args.request, narrow)
     source = 'fallback'
   }
 
   if (follow.needsModelInterview) {
     try {
       const modelQs = await callA({
-        ...args,
+        provider: args.provider,
+        apiKey: args.apiKey,
+        model: clarifyModel,
+        request: args.request,
+        chat: args.chat,
+        signal: args.signal,
         confirmed,
         intent,
         packId: pack?.id ?? null,
         allowedSlotIds,
-        seedQuestions: follow.questions,
+        seedQuestions: follow.questions.length
+          ? follow.questions
+          : questions.map((q) => ({
+              id: q.id,
+              label: q.label || q.id,
+              text: q.text,
+              options: q.options,
+              priority: q.priority,
+              reason: 'local',
+            })),
       })
       const merged = mergeCallAQuestions(
         questions.map((q) => ({
@@ -527,15 +643,17 @@ export async function runInterviewTurn(args: {
         allowedSlotIds,
       )
       questions = merged.map(toInterview)
-      source = follow.questions.length && modelQs.length ? 'merged' : modelQs.length ? 'model' : source
+      source = modelQs.length
+        ? (follow.questions.length || source === 'fallback' ? 'merged' : 'model')
+        : source
     } catch (error) {
       if (args.signal?.aborted) throw error
-      questions = ensureQuestions(questions, args.request, allowedSlotIds)
+      questions = ensureQuestions(questions, args.request, narrow)
       source = 'fallback'
     }
   }
 
-  questions = ensureQuestions(questions, args.request, allowedSlotIds)
+  questions = ensureQuestions(questions, args.request, narrow)
 
   return {
     status: 'NOT_CLEAR',
@@ -601,26 +719,21 @@ export async function compileVerifiedAnswer(args: {
   } catch (err) {
     throw friendlyEngineError(err)
   }
-  const answer = String(raw.answer || '').trim()
-  if (!answer) throw friendlyEngineError(new Error('Model returned empty answer'))
+  const answerRaw = String(raw.answer || '').trim()
+  if (!answerRaw) throw friendlyEngineError(new Error('Model returned empty answer'))
 
   const locale = planLocale(args.request)
-  const structured = String(raw.structuredRequest || '').trim()
-    || buildStructuredFallback(args.request, confirmed, locale, mode)
+  const thin = looksLikeThinRefusal(answerRaw)
+  const answer = thin
+    ? buildHowToFrameworkFallback(args.request, confirmed, locale)
+    : answerRaw
 
-  let portable = String(raw.verifiedPrompt || '').trim()
-  if (isWeakPortablePrompt(portable, args.request)) {
-    portable = buildPortablePrompt(structured, locale)
-  } else if (!/OBJECTIVE|CONFIRMED REQUIREMENTS/i.test(portable)) {
-    portable = `${portable.trim()}\n\n${structured}`
-  }
-
-  const modelSaysNeedsMore = raw.adequacy === 'needs_more'
-  const thin = looksLikeThinRefusal(answer)
-  const suggestMore = modelSaysNeedsMore || thin || nextClarifySlots(
+  const openSlots = nextClarifySlots(
     args.request,
     confirmed.map((f) => ({ id: f.id, value: f.value })),
-  ).length >= 2
+  )
+  const modelSaysNeedsMore = raw.adequacy === 'needs_more' || thin
+  const suggestMore = modelSaysNeedsMore || openSlots.length >= 2
   const followUpQuestions = suggestMore
     ? buildFollowUpQuestions(
       args.request,
@@ -629,16 +742,43 @@ export async function compileVerifiedAnswer(args: {
     ).map(toInterview)
     : undefined
 
+  const unresolvedLines: string[] = []
+  if (followUpQuestions?.length) {
+    for (const q of followUpQuestions) unresolvedLines.push(q.text)
+  } else if (thin) {
+    unresolvedLines.push(
+      locale === 'vi'
+        ? 'Định nghĩa / ngữ cảnh cụ thể của yêu cầu gốc vẫn còn mở.'
+        : 'Precise definition / context of the original request is still open.',
+    )
+  }
+  if (confirmed.length < 2) {
+    unresolvedLines.push(
+      locale === 'vi'
+        ? 'Brief còn ít fact đã xác nhận — bổ sung trước khi khẳng định chi tiết nhạy cảm.'
+        : 'Few confirmed facts — clarify before asserting sensitive details.',
+    )
+  }
+
+  // Always compile portable brief locally — never trust model to rewrite OBJECTIVE.
+  const structured = buildStructuredFallback(
+    args.request,
+    confirmed,
+    locale,
+    mode,
+    unresolvedLines,
+  )
+  const portable = buildPortablePrompt(structured, locale)
+
   const intent = detectIntent(args.request)
   const pack = detectDomainPack(args.request)
-  const unresolved = followUpQuestions?.map((q) => q.text) ?? []
   const portableDocument = buildPortablePromptDocument({
     mode,
     locale,
     originalRequest: args.request,
     portableText: portable,
     confirmed,
-    unresolvedItems: unresolved.length ? unresolved : undefined,
+    unresolvedItems: unresolvedLines.length ? unresolvedLines : undefined,
     passthroughReason: mode === 'passthrough' ? 'user_explicit_proceed' : undefined,
     intent,
     pack: pack?.id ?? null,

@@ -141,7 +141,7 @@ export const INTENT_FAMILIES: IntentDef[] = [
   {
     id: 'write',
     label: { vi: 'Viết nội dung', en: 'Write' },
-    detect: /viết|soạn|draft|copy|email|proposal|đề xuất|blog|nội dung|document|viral|marketing|lan tỏa|tăng trưởng/i,
+    detect: /viết|soạn|draft|copy|email|proposal|đề xuất|blog|nội dung|document|hướng dẫn|how to|how do|làm sao|như nào|thế nào|cách (làm|viết|tạo)|viral|marketing|lan tỏa|tăng trưởng/i,
     coreSlots: ['objective', 'audience', 'output', 'constraints'],
   },
   {
@@ -187,8 +187,78 @@ export function detectIntent(request: string): IntentFamily {
   // If nothing matched strongly, soft default
   if (score === 0) {
     if (/phân tích|analyze|excel|csv|data/i.test(request)) return 'analyze'
-    if (/viết|draft|email|blog/i.test(request)) return 'write'
+    if (/viết|draft|email|blog|hướng dẫn|how to|làm sao|như nào|thế nào|cách (làm|viết)/i.test(request)) {
+      return 'write'
+    }
     return 'research'
   }
   return best
+}
+
+/** How-to / guide / “làm X như nào” — not market research. */
+export function looksLikeHowTo(request: string): boolean {
+  return /hướng dẫn|how (to|do)\b|làm sao|như nào|thế nào|cách (làm|viết|tạo|dùng)|step[- ]by[- ]step|hướng dẫn làm/i.test(request)
+}
+
+/**
+ * Everyday knowledge / life / conceptual Q&A — answer directly, do not interview.
+ * Excludes real build/automate/system-design briefs.
+ */
+export function looksLikeOrdinaryKnowledge(request: string): boolean {
+  const t = request.trim()
+  if (!t) return false
+
+  // Real product/system work → clarify
+  if (
+    /xây (một |dựng )?(tool|app|hệ thống|website|agent)|build (me )?(a |an )?(tool|app|system|website|agent)|kiến trúc cơ bản|pdf hàng loạt|migrate|microservices|multi-tenant/i.test(t)
+  ) {
+    return false
+  }
+
+  // Definitions / contrasts / “what is”
+  if (/(là gì|nghĩa là|khác gì|khác nhau\?|khác nhau ở|khác \w+ ở điểm|khác .+ như thế nào|what is|what's|difference between|định nghĩa)/i.test(t)) {
+    return true
+  }
+
+  // Why / causal explainers
+  if (/(^|[?.!\s])(tại sao|vì sao|why)\b/i.test(t) || /^(tại sao|vì sao|why)\b/i.test(t)) return true
+
+  // Should I / is it normal
+  if (/có nên|nên không|should i\b|có bình thường không|có hại .+ không/i.test(t)) return true
+
+  // Explain for non-experts / simple calc
+  if (/giải thích|như cho người không|explain .{0,20}(like|for)/i.test(t)) return true
+  if (/lãi suất|nhận được bao nhiêu|cuối năm nhận/i.test(t)) return true
+
+  // Concept explainers in tech/finance even if keywords overlap packs (API, RAG, …)
+  if (
+    /\b(api|rag|llm|ocr|docker|ebitda|chatbot|brd)\b/i.test(t)
+    && /(là gì|khác gì|khác nhau\?|tại sao|khi nào|dùng để|phù hợp)/i.test(t)
+  ) {
+    return true
+  }
+
+  // Life / home / health how-tos — direct tips, not Unassume meta interview
+  if (
+    /(làm sao|làm thế nào|có cách nào|nên làm gì|nên sắp xếp)/i.test(t)
+    && /(quần áo|khô miệng|bụi|phòng|cà phê|chìa khóa|ngủ|đau cổ|vai|uống nước|đi bộ|du lịch|đà nẵng|laptop|pin|điện thoại|mùi|lò vi sóng|phơi|thư giãn|thói quen|căng thẳng|tập trung)/i.test(t)
+  ) {
+    return true
+  }
+
+  // Soft workplace advice (the answer is the framework) — not “scope/audience” interview
+  if (
+    /(nên hỏi những gì|viết email nhắc|cải thiện thế nào|báo thế nào|bắt đầu từ đâu|cần có những|những khoản chi phí|phân biệt .{0,40}đầu tư|giảm chi phí|theo dõi nhiều công việc|họp kéo dài|đồng nghiệp nhập sai|báo cáo tốt|current process vào brd|dòng tiền khác|doanh thu tăng|tiền mặt lại ít|bán online và bán tại)/i.test(t)
+  ) {
+    return true
+  }
+
+  // General advice / comparison / “when should I” without building a system
+  if (
+    /(phù hợp với|có lợi ích gì|quan trọng không|khi nào nên|làm sao (phát hiện|nhận biết|kiểm tra)|phân vân|nên so sánh|hai phương án|dùng được lâu hơn)/i.test(t)
+  ) {
+    return true
+  }
+
+  return false
 }

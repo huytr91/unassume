@@ -2,6 +2,7 @@ import { scoreClear, type ClearedAnswer } from './clear-scorer.ts'
 import {
   filterCallAQuestions,
   looksLikeSubjectMatterQuiz,
+  mergeCallAQuestions,
 } from './call-a-policy.ts'
 import { looksLikeThinRefusal } from './thin-answer.ts'
 import { isSafeSlotValue, sanitizeConfirmedFacts } from '../../src/lib/slot-safety.ts'
@@ -200,6 +201,30 @@ export const PLAN_GOLD_SET: PlanGoldCase[] = [
     forbidQuiz: true,
     note: 'Viral/growth must ask what the project is before answering',
   },
+  {
+    id: 'P7-howto-pad-not-social',
+    request: 'làm PAD như nào',
+    expectPack: null,
+    expectSlotIds: ['objective', 'audience'],
+    forbidQuiz: true,
+    note: 'How-to acronym must NOT use research/social channel templates',
+  },
+]
+
+export type OrdinaryGoldCase = {
+  id: string
+  request: string
+  expectOrdinary: boolean
+  note?: string
+}
+
+export const ORDINARY_GOLD_SET: OrdinaryGoldCase[] = [
+  { id: 'O1-dry-mouth', request: 'Tại sao buổi sáng ngủ dậy tôi hay bị khô miệng?', expectOrdinary: true },
+  { id: 'O2-api-what', request: 'API là gì và tại sao phần mềm lại cần API?', expectOrdinary: true },
+  { id: 'O3-coffee', request: 'Có nên uống cà phê ngay sau khi ngủ dậy không?', expectOrdinary: true },
+  { id: 'O4-rag', request: 'RAG là gì và tại sao không cứ đưa toàn bộ tài liệu vào AI?', expectOrdinary: true },
+  { id: 'O5-pdf-tool', request: 'Nếu muốn xây một tool AI xử lý file PDF hàng loạt thì kiến trúc cơ bản nên như thế nào?', expectOrdinary: false, note: 'Real build must interview' },
+  { id: 'O6-boss-vague', request: 'Nếu sếp giao một việc nhưng yêu cầu còn rất mơ hồ thì tôi nên hỏi những gì trước?', expectOrdinary: true },
 ]
 
 /** Synthetic bad Call A output — filter must drop these. */
@@ -265,7 +290,7 @@ export function runPlanGoldCase(c: PlanGoldCase) {
     }
   }
 
-  const pass = packOk && hitOk && quizOk && !plan.needsModelInterview
+  const pass = packOk && hitOk && quizOk && plan.needsModelInterview === true
   return {
     id: c.id,
     pass,
@@ -294,17 +319,39 @@ export function runFilterGold() {
     ['Demand', 'Supply', 'Rates'],
   )
 
+  const seed: PlannedQuestion[] = [{
+    id: 'evidence',
+    label: 'Nguồn',
+    text: 'File Excel?',
+    options: ['Excel', 'CSV'],
+    priority: 'blocking',
+    reason: 'seed',
+  }]
+  const modelRewrite: PlannedQuestion[] = [{
+    id: 'evidence',
+    label: 'Nguồn PDF',
+    text: 'Nguồn PDF chính là gì?',
+    options: ['Thư mục local', 'S3 / drive', 'Upload từng file', 'Chưa quyết định'],
+    priority: 'blocking',
+    reason: 'model',
+  }]
+  const merged = mergeCallAQuestions(seed, modelRewrite, ['evidence', 'output', 'scope'])
+  const modelWins = merged[0]?.text.includes('PDF') === true
+
   return {
     id: 'F1-drop-subject-quiz',
-    pass: droppedQuiz && keptMeta && metaObjectiveKept && causeStillQuiz,
+    pass: droppedQuiz && keptMeta && metaObjectiveKept && causeStillQuiz && modelWins,
     kept: ids,
-    note: 'Subject quizzes stripped; meta output kept; EN "main objective" not flagged',
+    note: 'Subject quizzes stripped; meta kept; model-first merge overwrites seed wording',
   }
 }
 
 export function runThinGold() {
   const thin = looksLikeThinRefusal(
     'Không thể xác định cách để viral dự án vì không có dữ liệu cụ thể về dự án, không có thông tin về đối tượng.',
+  )
+  const thinStall = looksLikeThinRefusal(
+    'Không đủ dữ liệu để xác định quy trình cụ thể. Vui lòng cung cấp thêm chi tiết: tên file, cấu trúc dữ liệu, hoặc ví dụ email/ tài khoản cần kiểm tra.',
   )
   const rich = !looksLikeThinRefusal(
     'Dựa trên đối tượng người dùng cuối và kênh mạng xã hội đã ghi nhận, đây là khung 5 bước: (1) định vị thông điệp…',
@@ -314,8 +361,8 @@ export function runThinGold() {
   )
   return {
     id: 'T1-thin-refusal-detect',
-    pass: thin && rich && frameworkOk,
-    note: 'Refusal-only = thin; useful frameworks (even with assumptions) must pass',
+    pass: thin && thinStall && rich && frameworkOk,
+    note: 'Refusal-only / stall = thin; useful frameworks (even with assumptions) must pass',
   }
 }
 
@@ -333,15 +380,30 @@ export function runSlotSafetyGold() {
   }
 }
 
+export function runOrdinaryGoldCase(c: OrdinaryGoldCase) {
+  const plan = planInterview(c.request)
+  const pass = plan.ordinaryQa === c.expectOrdinary
+  return {
+    id: c.id,
+    pass,
+    ordinaryQa: plan.ordinaryQa,
+    expectOrdinary: c.expectOrdinary,
+    slots: plan.questions.map((q) => q.id),
+    note: c.note,
+  }
+}
+
 export function runGoldSet() {
   const clearResults = GOLD_SET.map(runGoldCase)
   const planResults = PLAN_GOLD_SET.map(runPlanGoldCase)
+  const ordinaryResults = ORDINARY_GOLD_SET.map(runOrdinaryGoldCase)
   const filterResult = runFilterGold()
   const thinResult = runThinGold()
   const slotResult = runSlotSafetyGold()
   const all = [
     ...clearResults.map((r) => ({ id: r.id, pass: r.pass, detail: r })),
     ...planResults.map((r) => ({ id: r.id, pass: r.pass, detail: r })),
+    ...ordinaryResults.map((r) => ({ id: r.id, pass: r.pass, detail: r })),
     { id: filterResult.id, pass: filterResult.pass, detail: filterResult },
     { id: thinResult.id, pass: thinResult.pass, detail: thinResult },
     { id: slotResult.id, pass: slotResult.pass, detail: slotResult },

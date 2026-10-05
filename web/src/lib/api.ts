@@ -6,6 +6,8 @@ export type Connection = {
   provider: ProviderId
   apiKey: string
   model: string
+  /** Optional model for interview/Call A; defaults to model. */
+  clarifyModel?: string
   remember: boolean
 }
 
@@ -93,6 +95,7 @@ export function loadConnection(): Connection | null {
       provider,
       apiKey: provider === 'ollama' ? 'local' : String(parsed.apiKey),
       model: String(parsed.model),
+      clarifyModel: parsed.clarifyModel ? String(parsed.clarifyModel) : undefined,
       remember: Boolean(parsed.remember ?? localStorage.getItem(STORAGE_KEY)),
     }
   } catch {
@@ -135,6 +138,7 @@ export async function postInterview(args: {
       provider: args.connection.provider,
       apiKey: args.connection.apiKey,
       model: args.connection.model,
+      clarifyModel: args.connection.clarifyModel || undefined,
       request: args.request,
       answers: args.answers,
       confirmed: args.confirmed,

@@ -3,6 +3,8 @@ import { metaQuestionsForSlots } from './call-a-policy.ts'
 import {
   detectIntent,
   detectLocale,
+  looksLikeHowTo,
+  looksLikeOrdinaryKnowledge,
   pickLocale,
   type IntentFamily,
   type Locale,
@@ -31,11 +33,11 @@ export type PlanResult = {
   intent: IntentFamily
   pack: DomainPack | null
   ordinaryQa: boolean
-  /** Only true when local meta questions cannot cover missing blocking slots. */
+  /** Model-first: true for every non-ordinary brief (Call A rewrites seed). */
   needsModelInterview: boolean
   questions: PlannedQuestion[]
   source: 'rag' | 'fallback' | 'rule'
-  /** Slots still missing for CLEAR — Call A may only fill these. */
+  /** Hint slots for Call A allowlist / CLEAR — not a hard gate. */
   missingSlots: string[]
 }
 
@@ -79,9 +81,103 @@ function intentMetaSlots(intent: IntentFamily): string[] {
   }
 }
 
+/** Questions for “làm X như nào / how to …” — clarify topic meaning + deliverable, never social channels. */
+function howToQuestions(request: string, locale: Locale): PlannedQuestion[] {
+  const topic = request
+    .replace(/^(làm sao để|làm sao|cách|hướng dẫn|how to|how do i|how do you)\s+/i, '')
+    .replace(/\s*(như nào|thế nào|được không)\s*[?.!]?\s*$/i, '')
+    .trim()
+    .slice(0, 80)
+  const topicHint = topic || (locale === 'vi' ? 'chủ đề này' : 'this topic')
+
+  if (locale === 'vi') {
+    return [
+      {
+        id: 'objective',
+        label: 'Chủ đề / mục tiêu',
+        text: `Trong ngữ cảnh của bạn, “${topicHint}” nghĩa là gì / bạn cần kết quả gì?`,
+        options: [
+          'Hướng dẫn từng bước (how-to)',
+          'Mẫu / template để điền',
+          'Checklist ngắn',
+          'Giải thích khái niệm',
+          'Chưa quyết định — mô tả ở Phương án khác',
+        ],
+        priority: 'blocking',
+        reason: 'How-to objective',
+      },
+      {
+        id: 'audience',
+        label: 'Người dùng',
+        text: 'Ai sẽ dùng kết quả này?',
+        options: ['Chính tôi', 'Đội nội bộ / HR / vận hành', 'Khách hàng / bên ngoài', 'Chưa quyết định'],
+        priority: 'blocking',
+        reason: 'How-to audience',
+      },
+      {
+        id: 'output',
+        label: 'Đầu ra',
+        text: 'Bạn muốn đầu ra dạng gì?',
+        options: ['Các bước có số', 'Mẫu có sẵn chỗ trống', 'Checklist', 'Bài giải thích ngắn', 'Chưa quyết định'],
+        priority: 'blocking',
+        reason: 'How-to output',
+      },
+      {
+        id: 'constraints',
+        label: 'Ràng buộc',
+        text: 'Có ràng buộc nào không?',
+        options: ['Ngắn gọn, thực dụng', 'Theo quy trình công ty (tôi sẽ bổ sung)', 'Không ràng buộc đặc biệt', 'Chưa quyết định'],
+        priority: 'important',
+        reason: 'How-to constraints',
+      },
+    ]
+  }
+
+  return [
+    {
+      id: 'objective',
+      label: 'Topic / goal',
+      text: `In your context, what does “${topicHint}” mean / what do you need?`,
+      options: [
+        'Step-by-step how-to',
+        'Fillable template',
+        'Short checklist',
+        'Concept explanation',
+        'Not decided — describe in Other',
+      ],
+      priority: 'blocking',
+      reason: 'How-to objective',
+    },
+    {
+      id: 'audience',
+      label: 'Audience',
+      text: 'Who is this for?',
+      options: ['Just me', 'Internal team / HR / ops', 'External / customers', 'Not decided'],
+      priority: 'blocking',
+      reason: 'How-to audience',
+    },
+    {
+      id: 'output',
+      label: 'Output',
+      text: 'What output format do you want?',
+      options: ['Numbered steps', 'Fillable template', 'Checklist', 'Short explanation', 'Not decided'],
+      priority: 'blocking',
+      reason: 'How-to output',
+    },
+    {
+      id: 'constraints',
+      label: 'Constraints',
+      text: 'Any constraints?',
+      options: ['Short and practical', 'Must follow company process (I will add)', 'No special constraints', 'Not decided'],
+      priority: 'important',
+      reason: 'How-to constraints',
+    },
+  ]
+}
+
 /**
- * Local-first planner.
- * Prefer pack / ontology meta questions. Call A only if missing slots have no local template.
+ * Local seed planner (model-first runtime).
+ * Pack / ontology emit seed questions + schema; Call A rewrites when !ordinaryQa.
  */
 export function planInterview(request: string, personalHints: PersonalHint[] = []): PlanResult {
   const locale = detectLocale(request)
@@ -89,20 +185,8 @@ export function planInterview(request: string, personalHints: PersonalHint[] = [
   const intent = detectIntent(request)
   const pack = detectDomainPack(request)
 
-  // Pure definitional one-liners only — not work requests
-  // Note: JS \b is ASCII-only; do not rely on \b after Vietnamese letters.
-  const workish =
-    /tạo|build|create|draft|secure|optimize|import|redesign|monitor|phân tích|analyze|viết|write|thiết kế|design|so sánh|compare|tự động|automate|triển khai|implement|hệ thống|app|crm|thị trường|excel|quy trình|campaign|contract|recommendation|appointment|tutor|invoice|delivery|dashboard|database|clean/i.test(trimmed)
-  const ordinaryQa =
-    !workish
-    && !pack
-    && trimmed.length < 80
-    && (
-      /^(why|what is|what's)\b/i.test(trimmed)
-      || /^(vì sao|tại sao|nghĩa là gì|định nghĩa)(\s|$|[?.!:])/i.test(trimmed)
-    )
-
-  if (ordinaryQa) {
+  // Everyday / conceptual Q&A first — never force research/coding interview
+  if (looksLikeOrdinaryKnowledge(trimmed)) {
     return {
       locale,
       intent: 'research',
@@ -112,6 +196,21 @@ export function planInterview(request: string, personalHints: PersonalHint[] = [
       questions: [],
       source: 'rule',
       missingSlots: [],
+    }
+  }
+
+  // How-to / acronym guides: local seed only — Call A still runs (model-first)
+  if (looksLikeHowTo(trimmed) && !pack) {
+    const enriched = howToQuestions(trimmed, locale).map((q) => injectPersonalOptions(q, personalHints))
+    return {
+      locale,
+      intent: 'write',
+      pack: null,
+      ordinaryQa: false,
+      needsModelInterview: true,
+      questions: enriched,
+      source: 'rule',
+      missingSlots: enriched.map((q) => q.id),
     }
   }
 
@@ -156,18 +255,16 @@ export function planInterview(request: string, personalHints: PersonalHint[] = [
   const covered = new Set(enriched.map((q) => q.id))
   const missingSlots = blocking.filter((s) => !covered.has(s))
 
-  // Call A only if local templates cannot cover a required slot at all
-  const needsModelInterview = missingSlots.some((s) => metaQuestionsForSlots([s], locale).length === 0)
-
+  // Model-first: every non-ordinary brief goes through Call A (seed is fallback only)
   return {
     locale,
     intent,
     pack,
     ordinaryQa: false,
-    needsModelInterview,
+    needsModelInterview: true,
     questions: enriched,
     source: pack ? 'rag' : 'fallback',
-    missingSlots,
+    missingSlots: missingSlots.length ? missingSlots : enriched.map((q) => q.id),
   }
 }
 
@@ -246,13 +343,13 @@ export function planFollowUps(
 
   const enriched = extra.slice(0, 4).map((q) => injectPersonalOptions(q, personalHints))
   const missingSlots = scored.missingBlocking.filter((s) => !enriched.some((q) => q.id === s))
-  const needsModelInterview = missingSlots.some((s) => metaQuestionsForSlots([s], base.locale).length === 0)
 
+  // Model-first follow-up: Call A when still not CLEAR (local extra is seed)
   return {
     ...base,
-    needsModelInterview,
+    needsModelInterview: true,
     questions: enriched,
-    missingSlots: scored.missingBlocking,
+    missingSlots: missingSlots.length ? missingSlots : scored.missingBlocking,
     source: enriched.length ? (base.pack ? 'rag' : 'fallback') : 'fallback',
   }
 }

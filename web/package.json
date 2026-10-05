@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "oxlint",
     "test:gold": "tsx server/rag/run-gold.ts",
-    "test:compare": "tsx server/rag/compare-harness.ts"
+    "test:compare": "tsx server/rag/compare-harness.ts",
+    "test:live": "tsx server/rag/live-e2e.ts"
   },
   "dependencies": {
     "react": "^19.2.8",

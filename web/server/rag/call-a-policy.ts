@@ -70,42 +70,53 @@ export function filterCallAQuestions(
   })
 }
 
-/** Merge: seed first; model may only add/replace ids in allowedSlotIds. */
+/**
+ * Model-first merge: filtered Call A questions win (rewrite seed wording / options).
+ * Seed only fills remaining slots up to 4.
+ */
 export function mergeCallAQuestions(
   seed: PlannedQuestion[],
   model: PlannedQuestion[],
   allowedSlotIds: string[],
 ): PlannedQuestion[] {
-  const allow = new Set(allowedSlotIds)
-  const filtered = filterCallAQuestions(model, allowedSlotIds)
+  const allow = new Set(allowedSlotIds.length ? allowedSlotIds : [...CALL_A_ALLOWED_SLOTS])
+  const filtered = filterCallAQuestions(model, [...allow])
   const byId = new Map<string, PlannedQuestion>()
-  for (const q of seed) byId.set(q.id, q)
   for (const q of filtered) {
-    if (!allow.has(q.id) && seed.length > 0) continue
-    if (!byId.has(q.id)) byId.set(q.id, { ...q, reason: 'Call A (meta slot only)' })
+    if (!allow.has(q.id)) continue
+    byId.set(q.id, { ...q, reason: 'Call A (model)' })
+  }
+  for (const q of seed) {
+    if (byId.size >= 4) break
+    if (byId.has(q.id)) continue
+    if (!allow.has(q.id)) continue
+    byId.set(q.id, q)
   }
   return [...byId.values()].slice(0, 4)
 }
 
 export const CALL_A_SYSTEM = `You are Unassume Call A — a BRIEF clarifier, not a tutor and not a domain expert quiz.
 
-Mission: ask what is MISSING from the USER'S REQUEST so another AI can execute later.
-You clarify the brief (scope, time window, output format, constraints, audience, evidence source).
+Mission: read the USER'S REQUEST and ask what is still MISSING so another AI can execute later.
+You pick the most relevant brief slots for THIS request (not generic templates).
+Local seedQuestions are hints only — rewrite text/options to match the request (e.g. PDF tool → ask about PDF pipeline, not Excel).
 
 HARD RULES:
 1. NEVER ask subject-matter / knowledge questions about the topic (causes, who is affected, which factor, quiz options about the domain).
 2. NEVER ask the user to answer the content of their own request (e.g. "What causes gold prices to fall?").
-3. ONLY ask meta questions about how they want the work done.
+3. ONLY ask meta questions about how they want the work done (platform, auth, output form, scope, constraints, audience, evidence source, success criteria, etc.).
 4. Each question id MUST be one of the allowedSlotIds provided in the user JSON.
 5. 1–4 questions max. Short option hints only. UI always has "Other".
 6. Match the user's language (Vietnamese or English).
-7. Return ONE JSON object only.
+7. Prefer slots that change the deliverable; skip slots already answered in alreadyConfirmed.
+8. Return ONE JSON object only.
 
 GOOD (meta / brief):
 - id: scope — "Phân tích cho giai đoạn / kỳ nào?"
 - id: output — "Bạn muốn đầu ra dạng gì?"
 - id: constraints — "Có ràng buộc nào (không dự đoán số, chỉ dùng nguồn công bố…)?"
 - id: audience — "Đối tượng đọc kết quả là ai?"
+- id: evidence — "Nguồn dữ liệu chính là gì?" (options must fit the request)
 
 BAD (forbidden — subject quiz):
 - "Nguyên nhân chính khiến giá vàng giảm là gì?"

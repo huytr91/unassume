@@ -111,6 +111,13 @@ function printCase(c: BenchmarkCase) {
     console.log(`  offline golden slots: ${slotCheck.detail} → ${slotCheck.ok ? 'PASS' : 'FAIL'}`)
     if (!slotCheck.ok) ok = false
   }
+  // Progressive clarification: first turn must stay small (local planner caps at 4)
+  if (ua.interview && ua.questions.length > 4) {
+    console.log(`  offline progressive: asked ${ua.questions.length} > 4 → FAIL`)
+    ok = false
+  } else if (ua.interview) {
+    console.log(`  offline progressive: asked ${ua.questions.length} (≤4) → PASS`)
+  }
   return ok
 }
 

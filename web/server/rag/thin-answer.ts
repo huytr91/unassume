@@ -3,9 +3,9 @@ import type { Locale } from './ontology.ts'
 import type { PlannedQuestion } from './planner.ts'
 import { isClearValue, isDeferred } from './clear-scorer.ts'
 
-/** Pure refusal with little/no actionable body — still show answer, but suggest more clarify. */
+/** Refusal / stall — match anywhere (weak models often continue after the refusal line). */
 const PURE_REFUSAL =
-  /không thể xác định|không đủ (thông tin|dữ liệu|cơ sở)[^.!]{0,40}$|không có (dữ liệu|thông tin) cụ thể|cannot determine|not enough (information|data|context)|insufficient (information|data)|unable to (determine|provide a|provide an)/i
+  /không thể xác định|không đủ (thông tin|dữ liệu|cơ sở)|không có (dữ liệu|thông tin) cụ thể|vui lòng cung cấp thêm|cannot determine|not enough (information|data|context)|insufficient (information|data)|unable to (determine|provide a|provide an)|please provide (more|additional)/i
 
 const HAS_DELIVERABLE =
   /(^|\n)\s*([0-9]+[.)]|[-•*])\s+\S|(bước|checklist|khung|framework|giả định|assumption|hành động|action items?)/i
@@ -18,7 +18,7 @@ export function looksLikeThinRefusal(answer: string): boolean {
   const t = answer.trim()
   if (t.length < 40) return true
   if (HAS_DELIVERABLE.test(t) && t.length >= 120) return false
-  if (t.length > 700) return false
+  if (t.length > 700 && HAS_DELIVERABLE.test(t)) return false
   return PURE_REFUSAL.test(t) && !HAS_DELIVERABLE.test(t)
 }
 
@@ -28,9 +28,9 @@ export function nextClarifySlots(
   confirmed: { id: string; value: string }[],
 ): string[] {
   const byId = new Map(confirmed.map((c) => [c.id, c.value]))
-  const prefer = /viral|marketing|tăng trưởng|lan tỏa|growth|seo|brand|chiến lược/i.test(request)
+  const prefer = /viral|marketing|tăng trưởng|lan tỏa|growth|seo|brand|chiến lược (nội dung|truyền thông)/i.test(request)
     ? ['objective', 'audience', 'artifact', 'output', 'scope']
-    : ['objective', 'audience', 'scope', 'output', 'constraints', 'artifact']
+    : ['objective', 'audience', 'output', 'constraints', 'scope']
 
   const out: string[] = []
   for (const slot of prefer) {

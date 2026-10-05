@@ -24,6 +24,8 @@ type ApiBody = {
   provider?: ProviderId
   apiKey?: string
   model?: string
+  /** Optional Call A model; defaults to model. */
+  clarifyModel?: string
   request?: string
   answers?: { questionId: string; value: string }[]
   confirmed?: { id: string; label: string; value: string }[]
@@ -79,10 +81,12 @@ export async function handleDeclareApi(req: IncomingMessage, res: ServerResponse
       if (!request) return sendJson(res, 400, { error: 'Vui lòng nhập yêu cầu.' })
       const { provider, model, apiKey } = requireConnection(body)
       const signal = requestSignal(req)
+      const clarifyModel = (body.clarifyModel ?? '').trim() || undefined
       const turn = await runInterviewTurn({
         provider,
         apiKey,
         model,
+        clarifyModel,
         request,
         answers: body.answers ?? [],
         confirmed: body.confirmed ?? [],

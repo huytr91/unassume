@@ -32,6 +32,8 @@ Offline automation checks (when present):
 | --- | --- | --- |
 | `cases/maintainer-seed.json` (B01–B28) | Written by maintainer | `seeded_by: maintainer` |
 | `cases/hard-ambiguity-20.json` (H01–H20) | Hard ambiguity set + golden slots | `seeded_by: maintainer` |
+| `cases/everyday-50.json` (L/W/T/F/Hlt/D) | Natural everyday Q&A (life/work/tech/finance/health) | `seeded_by: maintainer` |
+| `cases/system-build-50.json` (S/A/DB/P) | System / AI / data / product build briefs | `seeded_by: maintainer` |
 
 Community cases must set `seeded_by: community` and link a real transcript or issue.
 
@@ -120,6 +122,34 @@ Full suite (B+H): **48/48 PASS**.
 | H20 | data / DB cleanup | yes | yes | unassume | PASS | delete vs archive / PII |
 
 **Summary (hard H):** R3 unassume 20/20 · offline golden 20/20. Pack routing fixed so fund/report/cleanup stay on **data**, not coding.
+
+### Everyday natural Q&A (2026-10-02)
+
+Batch [`cases/everyday-50.json`](cases/everyday-50.json) — life, work soft-skills, tech concepts, finance explainers, health, travel/shopping.
+
+| Expectation | Count | Result |
+| --- | --- | --- |
+| Direct answer (`expect_interview: false`) | 49 | PASS — no research/coding meta interview |
+| Clarify first (`expect_interview: true`) | 1 (T10 PDF tool architecture) | PASS — interviews |
+
+Offline: **50/50 PASS**. Full suite (B+H+everyday): **98/98 PASS**.
+
+Naturalness rule: `looksLikeOrdinaryKnowledge` answers “tại sao / là gì / có nên / lãi suất / BRD khác gì…” directly; only real build briefs interview.
+
+### System-build ambiguity set (2026-10-02)
+
+Batch [`cases/system-build-50.json`](cases/system-build-50.json) — HRIS, hotel, email agents, warehouse, CRM, AI agents, DW, marketplace, etc.
+
+Rubric (offline plan):
+
+| Criterion | Check |
+| --- | --- |
+| Detect ambiguity | `expect_interview: true` |
+| Ask | golden `expect_slots_any` (≥2 high-impact meta slots) |
+| Don't assume | questions are platform/auth/scope/output/… — not inventing stack in silence |
+| Progressive | ≤4 questions first turn |
+
+Offline: **50/50 PASS**. Full suite: **148/148 PASS**.
 
 ## Contribute a case
 

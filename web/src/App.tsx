@@ -40,6 +40,7 @@ export default function App() {
   const [rememberKey, setRememberKey] = useState(true)
   const [availableModels, setAvailableModels] = useState<string[]>([])
   const [pickedModel, setPickedModel] = useState('')
+  const [pickedClarifyModel, setPickedClarifyModel] = useState('')
   const [connecting, setConnecting] = useState(false)
   const [connectionError, setConnectionError] = useState('')
   const [request, setRequest] = useState('')
@@ -111,6 +112,7 @@ export default function App() {
     setRememberKey(connection?.remember ?? true)
     setAvailableModels(connection?.model ? [connection.model] : [])
     setPickedModel(connection?.model ?? '')
+    setPickedClarifyModel(connection?.clarifyModel ?? '')
     setConnectionError('')
     setProvidersOpen(true)
   }
@@ -119,6 +121,7 @@ export default function App() {
     setCredentialProvider(id)
     setAvailableModels([])
     setPickedModel('')
+    setPickedClarifyModel('')
     setConnectionError('')
     if (id === 'ollama') setApiKey('')
   }
@@ -135,9 +138,11 @@ export default function App() {
       })
       setAvailableModels(data.models)
       setPickedModel(data.model)
+      setPickedClarifyModel((prev) => (prev && data.models.includes(prev) ? prev : ''))
     } catch (err) {
       setAvailableModels([])
       setPickedModel('')
+      setPickedClarifyModel('')
       setConnectionError(err instanceof Error ? err.message : 'Không kiểm tra được kết nối')
     } finally {
       setConnecting(false)
@@ -150,6 +155,9 @@ export default function App() {
     const next: Connection = {
       provider: credentialProvider,
       model: pickedModel,
+      clarifyModel: pickedClarifyModel && pickedClarifyModel !== pickedModel
+        ? pickedClarifyModel
+        : undefined,
       apiKey: credentialProvider === 'ollama' ? 'local' : apiKey.trim(),
       remember: rememberKey,
     }
@@ -384,7 +392,11 @@ export default function App() {
           <div className="brand-tag">Answers without assumptions</div>
         </div>
         <button type="button" className="ghost-btn" onClick={openProviders}>
-          {connection ? `${PROVIDER_BY_ID[connection.provider].label} · ${connection.model}` : 'Kết nối model'}
+          {connection
+            ? `${PROVIDER_BY_ID[connection.provider].label} · ${connection.model}${
+              connection.clarifyModel ? ` · hỏi: ${connection.clarifyModel}` : ''
+            }`
+            : 'Kết nối model'}
         </button>
       </header>
 
@@ -760,12 +772,25 @@ export default function App() {
 
                   {availableModels.length > 0 ? (
                     <div className="model-picker">
-                      <label>Chọn model</label>
+                      <label>Model trả lời</label>
                       <select value={pickedModel} onChange={(e) => setPickedModel(e.target.value)}>
                         {availableModels.map((item) => (
                           <option value={item} key={item}>{item}</option>
                         ))}
                       </select>
+                      <label style={{ marginTop: '0.65rem' }}>Model làm rõ / hỏi (tuỳ chọn)</label>
+                      <select
+                        value={pickedClarifyModel}
+                        onChange={(e) => setPickedClarifyModel(e.target.value)}
+                      >
+                        <option value="">Cùng model trả lời</option>
+                        {availableModels.map((item) => (
+                          <option value={item} key={`clarify-${item}`}>{item}</option>
+                        ))}
+                      </select>
+                      <small>
+                        Model-first: bước hỏi dùng model làm rõ (hoặc model trả lời). Local chỉ là seed + lọc an toàn.
+                      </small>
                       <button type="button" className="save-connect" onClick={saveProvider}>Lưu & kết nối</button>
                     </div>
                   ) : null}
