@@ -1,9 +1,11 @@
 import { scoreClear, type ClearedAnswer } from './clear-scorer.ts'
 import {
   filterCallAQuestions,
+  filterOutOfScopeQuestions,
   looksLikeSubjectMatterQuiz,
   mergeCallAQuestions,
 } from './call-a-policy.ts'
+import { nextClarifySlots } from './thin-answer.ts'
 import { looksLikeThinRefusal } from './thin-answer.ts'
 import { isSafeSlotValue, sanitizeConfirmedFacts } from '../../src/lib/slot-safety.ts'
 import { detectIntent, type IntentFamily } from './ontology.ts'
@@ -319,14 +321,24 @@ export function runFilterGold() {
     ['Demand', 'Supply', 'Rates'],
   )
 
-  const seed: PlannedQuestion[] = [{
-    id: 'evidence',
-    label: 'Nguồn',
-    text: 'File Excel?',
-    options: ['Excel', 'CSV'],
-    priority: 'blocking',
-    reason: 'seed',
-  }]
+  const seed: PlannedQuestion[] = [
+    {
+      id: 'evidence',
+      label: 'Nguồn',
+      text: 'File Excel?',
+      options: ['Excel', 'CSV'],
+      priority: 'blocking',
+      reason: 'seed',
+    },
+    {
+      id: 'artifact',
+      label: 'Kênh',
+      text: 'Ưu tiên kênh hoặc hình thức nào?',
+      options: ['Mạng xã hội', 'SEO'],
+      priority: 'important',
+      reason: 'seed',
+    },
+  ]
   const modelRewrite: PlannedQuestion[] = [{
     id: 'evidence',
     label: 'Nguồn PDF',
@@ -335,14 +347,73 @@ export function runFilterGold() {
     priority: 'blocking',
     reason: 'model',
   }]
-  const merged = mergeCallAQuestions(seed, modelRewrite, ['evidence', 'output', 'scope'])
-  const modelWins = merged[0]?.text.includes('PDF') === true
+  const merged = mergeCallAQuestions(seed, modelRewrite, ['evidence', 'output', 'scope', 'artifact'])
+  const modelOwns = merged.length === 1 && merged[0]?.text.includes('PDF') === true
+  const emptyModelUsesSeed = mergeCallAQuestions(seed, [], ['evidence', 'artifact']).length === 2
+
+  const growthNoise = filterOutOfScopeQuestions('Phân tích thị trường vàng quý tới', [
+    {
+      id: 'artifact',
+      label: 'Kênh',
+      text: 'Ưu tiên kênh hoặc hình thức nào?',
+      options: ['Mạng xã hội', 'Nội dung / SEO', 'Đa kênh'],
+      priority: 'important',
+      reason: 'noise',
+    },
+    {
+      id: 'objective',
+      label: 'Đối tượng',
+      text: 'Bạn đang nói tới sản phẩm / dự án nào?',
+      options: ['App / sản phẩm số', 'Thương hiệu / nội dung', 'Chủ đề nghiên cứu chung'],
+      priority: 'blocking',
+      reason: 'noise',
+    },
+    {
+      id: 'scope',
+      label: 'Phạm vi',
+      text: 'Phạm vi hoặc giai đoạn cần làm rõ là gì?',
+      options: ['Ngắn hạn', 'Dài hạn'],
+      priority: 'blocking',
+      reason: 'ok',
+    },
+  ])
+  const pdfNoise = filterOutOfScopeQuestions('Tool AI xử lý file PDF hàng loạt', [
+    {
+      id: 'evidence',
+      label: 'Nguồn',
+      text: 'Dữ liệu lấy từ đâu?',
+      options: ['File Excel / CSV', 'Database / SQL'],
+      priority: 'blocking',
+      reason: 'noise',
+    },
+    {
+      id: 'output',
+      label: 'Đầu ra',
+      text: 'Bạn cần đầu ra dạng nào?',
+      options: ['Spec', 'Checklist'],
+      priority: 'blocking',
+      reason: 'ok',
+    },
+  ])
+  const forceSlots = nextClarifySlots('Phân tích thị trường vàng', [{ id: 'scope', value: 'Ngắn hạn' }])
+  const noArtifactOnForce = !forceSlots.includes('artifact')
+  const scopeOk = growthNoise.length === 1 && growthNoise[0].id === 'scope'
+  const pdfOk = pdfNoise.length === 1 && pdfNoise[0].id === 'output'
 
   return {
     id: 'F1-drop-subject-quiz',
-    pass: droppedQuiz && keptMeta && metaObjectiveKept && causeStillQuiz && modelWins,
+    pass:
+      droppedQuiz
+      && keptMeta
+      && metaObjectiveKept
+      && causeStillQuiz
+      && modelOwns
+      && emptyModelUsesSeed
+      && scopeOk
+      && pdfOk
+      && noArtifactOnForce,
     kept: ids,
-    note: 'Subject quizzes stripped; meta kept; model-first merge overwrites seed wording',
+    note: 'Quiz strip + model-owns + out-of-scope gate (growth/PDF) + forceClarify slots no artifact',
   }
 }
 

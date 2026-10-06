@@ -44,7 +44,14 @@ cd web
 npm run test:compare
 npm run test:compare -- --case H14
 npm run test:compare -- --file=hard-ambiguity-20.json
+
+# Sample 50 + 50 (writes JSON under benchmark/results/)
+npm run test:sample50
+npm run test:everyday50
+npm run test:system50
 ```
+
+Published machine results: [`results/`](results/) (`*-latest.json`).
 
 Gold CLEAR regression (CI):
 
@@ -132,11 +139,11 @@ Batch [`cases/everyday-50.json`](cases/everyday-50.json) — life, work soft-ski
 | Direct answer (`expect_interview: false`) | 49 | PASS — no research/coding meta interview |
 | Clarify first (`expect_interview: true`) | 1 (T10 PDF tool architecture) | PASS — interviews |
 
-Offline: **50/50 PASS**. Full suite (B+H+everyday): **98/98 PASS**.
+Offline: **50/50 PASS** (re-run 2026-10-06 → [`results/compare-everyday-50-latest.json`](results/compare-everyday-50-latest.json)).
 
 Naturalness rule: `looksLikeOrdinaryKnowledge` answers “tại sao / là gì / có nên / lãi suất / BRD khác gì…” directly; only real build briefs interview.
 
-### System-build ambiguity set (2026-10-02)
+### System-build ambiguity set (2026-10-02 · re-run 2026-10-06)
 
 Batch [`cases/system-build-50.json`](cases/system-build-50.json) — HRIS, hotel, email agents, warehouse, CRM, AI agents, DW, marketplace, etc.
 
@@ -149,7 +156,16 @@ Rubric (offline plan):
 | Don't assume | questions are platform/auth/scope/output/… — not inventing stack in silence |
 | Progressive | ≤4 questions first turn |
 
-Offline: **50/50 PASS**. Full suite: **148/148 PASS**.
+| Category | Score |
+| --- | --- |
+| ops (20) | 20/20 |
+| ai (10) | 10/10 |
+| data (10) | 10/10 |
+| product (10) | 10/10 |
+
+Offline: **50/50 PASS** → [`results/compare-system-build-50-latest.json`](results/compare-system-build-50-latest.json).
+
+**Sample50 combined (2026-10-06):** **100/100 PASS** via `npm run test:sample50`.
 
 ## Contribute a case
 

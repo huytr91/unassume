@@ -1,4 +1,13 @@
-import { readFileSync, existsSync, readdirSync } from 'node:fs'
+/**
+ * Offline Unassume vs raw compare harness.
+ *
+ *   cd web
+ *   npm run test:compare
+ *   npm run test:compare -- --file=everyday-50.json
+ *   npm run test:compare -- --file=system-build-50.json --json
+ *   npm run test:sample50
+ */
+import { mkdirSync, readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { planInterview } from './planner.ts'
@@ -8,6 +17,7 @@ export type BenchmarkCase = {
   id: string
   request: string
   locale?: 'vi' | 'en'
+  category?: string
   domain_hint?: string
   seeded_by: 'maintainer' | 'community'
   note?: string
@@ -16,6 +26,31 @@ export type BenchmarkCase = {
   expect_slot_hits_min?: number
   expect_slots_any?: string[]
   hidden?: string[]
+}
+
+type CaseResult = {
+  id: string
+  category?: string
+  request: string
+  ok: boolean
+  checks: {
+    interviewOk: boolean
+    quizOk: boolean
+    slotOk: boolean
+    progressiveOk: boolean
+  }
+  plan: {
+    ordinaryQa: boolean
+    interview: boolean
+    pack: string | null
+    intent: string
+    needsModelInterview: boolean
+    slots: string[]
+    questions: { id: string; text: string; options: string[] }[]
+    quizHits: string[]
+  }
+  slotDetail?: string
+  notes: string[]
 }
 
 const benchRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../benchmark')
@@ -33,21 +68,10 @@ function loadCases(): BenchmarkCase[] {
   return all
 }
 
-function rawBranch(request: string) {
-  return {
-    branch: 'raw' as const,
-    interview: false,
-    questions: [] as { id: string; text: string }[],
-    note: 'Would send original request straight to the model (no Unassume interview).',
-    promptPreview: request.trim(),
-  }
-}
-
 function unassumeBranch(request: string) {
   const plan = planInterview(request)
   const quizHits = plan.questions.filter((q) => looksLikeSubjectMatterQuiz(q.text, q.options))
   return {
-    branch: 'unassume' as const,
     interview: !plan.ordinaryQa && plan.questions.length > 0,
     ordinaryQa: plan.ordinaryQa,
     intent: plan.intent,
@@ -56,9 +80,6 @@ function unassumeBranch(request: string) {
     questions: plan.questions.map((q) => ({ id: q.id, text: q.text, options: q.options })),
     quizHits: quizHits.map((q) => q.id),
     slots: plan.questions.map((q) => q.id),
-    note: plan.ordinaryQa
-      ? 'Ordinary Q&A — Unassume may answer without interview.'
-      : 'Interview planned before answer (local pack / meta).',
   }
 }
 
@@ -77,48 +98,60 @@ function slotExpectationOk(c: BenchmarkCase, slots: string[]): { ok: boolean; hi
   }
 }
 
-function printCase(c: BenchmarkCase) {
-  const raw = rawBranch(c.request)
+function scoreCase(c: BenchmarkCase): CaseResult {
   const ua = unassumeBranch(c.request)
+  const notes: string[] = []
+  const interviewOk = c.expect_interview == null || ua.interview === c.expect_interview
+  if (!interviewOk) notes.push(`interview expected=${c.expect_interview} actual=${ua.interview}`)
+
+  const quizOk = ua.quizHits.length === 0
+  if (!quizOk) notes.push(`quizHits=${ua.quizHits.join(',')}`)
+
+  const slotCheck = slotExpectationOk(c, ua.slots)
+  if (!slotCheck.ok) notes.push(slotCheck.detail)
+
+  const progressiveOk = !ua.interview || ua.questions.length <= 4
+  if (!progressiveOk) notes.push(`asked ${ua.questions.length} > 4`)
+
+  const checks = {
+    interviewOk,
+    quizOk,
+    slotOk: slotCheck.ok,
+    progressiveOk,
+  }
+  const ok = Object.values(checks).every(Boolean)
+
+  return {
+    id: c.id,
+    category: c.category,
+    request: c.request,
+    ok,
+    checks,
+    plan: {
+      ordinaryQa: ua.ordinaryQa,
+      interview: ua.interview,
+      pack: ua.pack,
+      intent: ua.intent,
+      needsModelInterview: ua.needsModelInterview,
+      slots: ua.slots,
+      questions: ua.questions,
+      quizHits: ua.quizHits,
+    },
+    slotDetail: c.expect_slots_any?.length ? slotCheck.detail : undefined,
+    notes,
+  }
+}
+
+function printCase(c: BenchmarkCase, result: CaseResult) {
   console.log('\n' + '='.repeat(72))
-  console.log(`${c.id}  [seeded_by=${c.seeded_by}]  ${c.domain_hint ?? ''}`)
+  console.log(`${c.id}  [seeded_by=${c.seeded_by}]  ${c.category ?? c.domain_hint ?? ''}`)
   console.log(`REQUEST: ${c.request}`)
   if (c.note) console.log(`NOTE: ${c.note}`)
-  if (c.hidden?.length) console.log(`HIDDEN: ${c.hidden.join('; ')}`)
-  console.log('-'.repeat(72))
-  console.log('RAW:', JSON.stringify(raw, null, 2))
-  console.log('UNASSUME:', JSON.stringify(ua, null, 2))
-  console.log('-'.repeat(72))
-  console.log('HUMAN RUBRIC (record in benchmark/BENCHMARK.md):')
-  console.log('  1. Did raw risk a material assumption Unassume would ask about? (yes/no)')
-  console.log('  2. Are Unassume questions meta-brief (not domain quiz)? (yes/no)')
-  console.log('  3. Winner for avoid-wrong-assumption: raw | unassume | tie')
-
-  let ok = true
-  if (c.expect_interview != null) {
-    const interviewOk = ua.interview === c.expect_interview
-    console.log(`  offline expect_interview=${c.expect_interview} actual=${ua.interview} → ${interviewOk ? 'PASS' : 'FAIL'}`)
-    if (!interviewOk) ok = false
-  }
-  if (ua.quizHits.length) {
-    console.log(`  offline quizHits=${ua.quizHits.join(',')} → FAIL`)
-    ok = false
-  } else {
-    console.log('  offline quizHits=[] → PASS')
-  }
-  const slotCheck = slotExpectationOk(c, ua.slots)
-  if (c.expect_slots_any?.length) {
-    console.log(`  offline golden slots: ${slotCheck.detail} → ${slotCheck.ok ? 'PASS' : 'FAIL'}`)
-    if (!slotCheck.ok) ok = false
-  }
-  // Progressive clarification: first turn must stay small (local planner caps at 4)
-  if (ua.interview && ua.questions.length > 4) {
-    console.log(`  offline progressive: asked ${ua.questions.length} > 4 → FAIL`)
-    ok = false
-  } else if (ua.interview) {
-    console.log(`  offline progressive: asked ${ua.questions.length} (≤4) → PASS`)
-  }
-  return ok
+  console.log(
+    `plan: ordinary=${result.plan.ordinaryQa} interview=${result.plan.interview} pack=${result.plan.pack} slots=[${result.plan.slots.join(',')}]`,
+  )
+  console.log(`checks: ${JSON.stringify(result.checks)} → ${result.ok ? 'PASS' : 'FAIL'}`)
+  if (result.notes.length) console.log(`notes: ${result.notes.join('; ')}`)
 }
 
 function main() {
@@ -126,12 +159,12 @@ function main() {
   const only = args.find((a) => a.startsWith('--case='))?.slice('--case='.length)
     ?? (args.includes('--case') ? args[args.indexOf('--case') + 1] : undefined)
   const fileFilter = args.find((a) => a.startsWith('--file='))?.slice('--file='.length)
-  if (args.includes('--live')) {
-    console.log('Live dual-model call is intentionally out of scope for v1.')
-    console.log('Offline harness prints side-by-side plans for human judging.')
-  }
+    ?? (args.includes('--file') ? args[args.indexOf('--file') + 1] : undefined)
+  const writeJson = args.includes('--json') || Boolean(fileFilter)
+  const quiet = args.includes('--quiet')
 
   let cases = loadCases()
+  let sourceLabel = 'all-cases'
   if (fileFilter) {
     const dir = join(benchRoot, 'cases')
     const path = join(dir, fileFilter.endsWith('.json') ? fileFilter : `${fileFilter}.json`)
@@ -141,6 +174,7 @@ function main() {
     }
     const raw = JSON.parse(readFileSync(path, 'utf8')) as BenchmarkCase | BenchmarkCase[]
     cases = Array.isArray(raw) ? raw : [raw]
+    sourceLabel = fileFilter.replace(/\.json$/i, '')
   }
   if (only) cases = cases.filter((c) => c.id === only)
   if (!cases.length) {
@@ -148,17 +182,60 @@ function main() {
     process.exit(1)
   }
 
+  console.log(`Offline compare source=${sourceLabel} cases=${cases.length}`)
+
+  const rows: CaseResult[] = []
   let failed = 0
   const fails: string[] = []
   for (const c of cases) {
-    if (!printCase(c)) {
+    const result = scoreCase(c)
+    rows.push(result)
+    if (!quiet) printCase(c, result)
+    if (!result.ok) {
       failed += 1
       fails.push(c.id)
     }
   }
+
+  const passed = cases.length - failed
+  const summary = {
+    source: sourceLabel,
+    mode: 'offline-plan',
+    note: 'Offline planner/interview checks (model-first Call A not invoked). Gold slots + expect_interview + anti-quiz + ≤4 questions.',
+    total: cases.length,
+    passed,
+    failed,
+    passRate: `${passed}/${cases.length}`,
+    failedIds: fails,
+    at: new Date().toISOString(),
+    byCategory: {} as Record<string, { total: number; passed: number }>,
+    rows,
+  }
+  for (const r of rows) {
+    const cat = r.category || 'uncategorized'
+    if (!summary.byCategory[cat]) summary.byCategory[cat] = { total: 0, passed: 0 }
+    summary.byCategory[cat].total += 1
+    if (r.ok) summary.byCategory[cat].passed += 1
+  }
+
   console.log('\n' + '='.repeat(72))
-  console.log(`Offline compare: ${cases.length - failed}/${cases.length} checks passed.`)
+  console.log(`Offline compare: ${passed}/${cases.length} checks passed.`)
   if (fails.length) console.log(`Failed: ${fails.join(', ')}`)
+  console.log('By category:', JSON.stringify(summary.byCategory))
+
+  if (writeJson) {
+    const outDir = join(benchRoot, 'results')
+    mkdirSync(outDir, { recursive: true })
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
+    const outFile = join(outDir, `compare-${sourceLabel}-${stamp}.json`)
+    const latestFile = join(outDir, `compare-${sourceLabel}-latest.json`)
+    const payload = JSON.stringify(summary, null, 2)
+    writeFileSync(outFile, payload)
+    writeFileSync(latestFile, payload)
+    console.log(`Wrote ${outFile}`)
+    console.log(`Wrote ${latestFile}`)
+  }
+
   if (failed) process.exit(1)
 }
 

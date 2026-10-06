@@ -96,10 +96,12 @@ Maintainer seed + hard ambiguity set — plans must interview, must not quiz, mu
 | --- | --- |
 | B01–B28 | 26× Unassume wins avoid-assumption · 2× tie (ordinary Q&A) |
 | H01–H20 | **20/20** golden-slot PASS (hotel, ads, legal, OCR, DB cleanup, …) |
-| Full suite | **48/48** offline compare PASS |
+| Everyday-50 | **50/50** ordinary vs clarify |
+| System-build-50 | **50/50** ambiguity / golden slots / ≤4 Q |
+| Sample50 combined | **100/100** (`npm run test:sample50`) |
 | Gold CI | **27/27** CLEAR / plan / anti-quiz / ordinary / merge |
 
-Details: [`benchmark/BENCHMARK.md`](benchmark/BENCHMARK.md) · cases in [`benchmark/cases/`](benchmark/cases/)
+Public JSON: [`benchmark/results/`](benchmark/results/) · write-up [`benchmark/BENCHMARK.md`](benchmark/BENCHMARK.md) · cases [`benchmark/cases/`](benchmark/cases/)
 
 ---
 
@@ -177,8 +179,11 @@ vague request → model-first interview → VERIFIED BRIEF → answer and/or pas
 
 ```bash
 cd web
-npm run test:gold      # CLEAR / plan / anti-quiz / ordinary (CI)
-npm run test:compare   # offline Unassume vs raw (+ hard H01–H20)
+npm run test:gold         # CLEAR / plan / anti-quiz / ordinary (CI)
+npm run test:compare      # offline Unassume vs raw (all case files)
+npm run test:sample50     # everyday-50 + system-build-50 → benchmark/results/*-latest.json
+npm run test:everyday50   # 50 everyday situations only
+npm run test:system50     # 50 system-build situations only
 npm run test:compare -- --file=hard-ambiguity-20.json
 npm run test:live -- --model qwen2.5:3b --limit 4   # Ollama live interview + answer
 ```

@@ -1,0 +1,3679 @@
+{
+  "source": "system-build-50",
+  "mode": "offline-plan",
+  "note": "Offline planner/interview checks (model-first Call A not invoked). Gold slots + expect_interview + anti-quiz + ≤4 questions.",
+  "total": 50,
+  "passed": 50,
+  "failed": 0,
+  "passRate": "50/50",
+  "failedIds": [],
+  "at": "2026-10-06T01:51:01.023Z",
+  "byCategory": {
+    "ops": {
+      "total": 20,
+      "passed": 20
+    },
+    "ai": {
+      "total": 10,
+      "passed": 10
+    },
+    "data": {
+      "total": 10,
+      "passed": 10
+    },
+    "product": {
+      "total": 10,
+      "passed": 10
+    }
+  },
+  "rows": [
+    {
+      "id": "S01",
+      "category": "ops",
+      "request": "Tôi muốn xây hệ thống quản lý nhân viên, có chấm công và tính lương.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [platform,auth,output,database] want_any=[platform,auth,output,objective,database,actor]",
+      "notes": []
+    },
+    {
+      "id": "S02",
+      "category": "ops",
+      "request": "Tôi muốn làm một app đặt phòng cho khách sạn của công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "research",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,platform,auth,output] want_any=[platform,auth,output,objective,constraints]",
+      "notes": []
+    },
+    {
+      "id": "S03",
+      "category": "ops",
+      "request": "Tôi cần một hệ thống tự động đọc email và xử lý các yêu cầu từ khách hàng.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[source,output,constraints,scope,actor,risk,platform,auth,objective,evidence,database]",
+      "notes": []
+    },
+    {
+      "id": "S04",
+      "category": "ops",
+      "request": "Tôi muốn xây tool lấy dữ liệu từ Excel rồi tự động nhập vào website.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [evidence,scope,output] want_any=[source,destination,output,scope,evidence,platform]",
+      "notes": []
+    },
+    {
+      "id": "S05",
+      "category": "ops",
+      "request": "Tôi muốn làm hệ thống quản lý kho cho công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,objective,output,auth,actor,scope]",
+      "notes": []
+    },
+    {
+      "id": "S06",
+      "category": "ops",
+      "request": "Tôi muốn xây chatbot để trả lời câu hỏi của khách hàng trên Facebook.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=2/2 [objective,output] want_any=[objective,platform,output,constraints,audience,artifact]",
+      "notes": []
+    },
+    {
+      "id": "S07",
+      "category": "ops",
+      "request": "Tôi muốn tự động hóa quy trình duyệt đơn hàng hiện tại.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[actor,objective,scope,output,source]",
+      "notes": []
+    },
+    {
+      "id": "S08",
+      "category": "ops",
+      "request": "Tôi muốn làm một hệ thống báo cáo doanh thu tự động cho ban giám đốc.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,output,scope,schedule,success,audience,platform,auth,objective,actor,database,constraints]",
+      "notes": []
+    },
+    {
+      "id": "S09",
+      "category": "ops",
+      "request": "Tôi muốn xây app để nhân viên đăng ký nghỉ phép và quản lý phê duyệt.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [actor,objective,output] want_any=[platform,auth,output,objective,actor]",
+      "notes": []
+    },
+    {
+      "id": "S10",
+      "category": "ops",
+      "request": "Tôi muốn có một hệ thống lưu trữ và quản lý toàn bộ hợp đồng của công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,output,auth,objective,constraints,scope]",
+      "notes": []
+    },
+    {
+      "id": "S11",
+      "category": "ops",
+      "request": "Tôi muốn xây hệ thống đọc hóa đơn PDF rồi đưa dữ liệu vào Excel.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,source,output,scope,success]",
+      "notes": []
+    },
+    {
+      "id": "S12",
+      "category": "ops",
+      "request": "Tôi muốn làm một tool AI phân tích CV và tìm ứng viên phù hợp.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "research",
+        "intent": "analyze",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "audience",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Bạn đang nói tới sản phẩm / dự án / chủ đề nào cụ thể?",
+            "options": [
+              "App / sản phẩm số",
+              "Thương hiệu / nội dung",
+              "Chủ đề nghiên cứu chung",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "audience",
+            "text": "Đối tượng mục tiêu là ai?",
+            "options": [
+              "Người dùng cuối / khách hàng",
+              "Nhà đầu tư",
+              "Đội nội bộ",
+              "Công chúng rộng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi hoặc giai đoạn cần làm rõ là gì?",
+            "options": [
+              "Ngắn hạn (ngày/tuần tới)",
+              "Trung hạn (1–3 tháng)",
+              "Dài hạn (6–12 tháng+)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng gì?",
+            "options": [
+              "Tóm tắt ngắn",
+              "Khung lập luận / các giả định",
+              "Checklist hành động",
+              "Bài phân tích dài",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,audience,scope,output] want_any=[objective,output,constraints,evidence,audience,scope]",
+      "notes": []
+    },
+    {
+      "id": "S13",
+      "category": "ops",
+      "request": "Tôi muốn xây hệ thống quản lý khách hàng cho đội sales.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,auth,output,objective,actor]",
+      "notes": []
+    },
+    {
+      "id": "S14",
+      "category": "ops",
+      "request": "Tôi muốn làm một dashboard cho ban lãnh đạo xem tình hình kinh doanh.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "research",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,output,scope,audience,success]",
+      "notes": []
+    },
+    {
+      "id": "S15",
+      "category": "ops",
+      "request": "Tôi muốn tự động gửi email cho khách hàng khi đơn hàng thay đổi trạng thái.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[source,destination,schedule,output,constraints,platform,auth,objective,actor,scope,evidence,database]",
+      "notes": []
+    },
+    {
+      "id": "S16",
+      "category": "ops",
+      "request": "Tôi muốn xây hệ thống đặt lịch cho phòng họp trong công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,auth,output,objective,actor]",
+      "notes": []
+    },
+    {
+      "id": "S17",
+      "category": "ops",
+      "request": "Tôi muốn làm app để khách hàng có thể đặt dịch vụ trực tuyến.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,platform,auth,output] want_any=[platform,auth,output,objective,constraints]",
+      "notes": []
+    },
+    {
+      "id": "S18",
+      "category": "ops",
+      "request": "Tôi muốn xây hệ thống quản lý tài sản của công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,output,auth,objective,actor,scope]",
+      "notes": []
+    },
+    {
+      "id": "S19",
+      "category": "ops",
+      "request": "Tôi muốn tự động tổng hợp báo cáo từ nhiều file Excel mỗi ngày.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,source,schedule,output,scope,success]",
+      "notes": []
+    },
+    {
+      "id": "S20",
+      "category": "ops",
+      "request": "Tôi muốn làm hệ thống quản lý công việc cho team khoảng 50 người.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,auth,output,objective,actor,scope]",
+      "notes": []
+    },
+    {
+      "id": "A01",
+      "category": "ai",
+      "request": "Tôi muốn xây AI agent để tự động xử lý công việc văn phòng.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[objective,scope,output,constraints,actor,risk]",
+      "notes": []
+    },
+    {
+      "id": "A02",
+      "category": "ai",
+      "request": "Tôi muốn làm AI đọc tài liệu và trả lời câu hỏi của nhân viên.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "research",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=2/2 [scope,output] want_any=[evidence,source,audience,output,constraints,scope]",
+      "notes": []
+    },
+    {
+      "id": "A03",
+      "category": "ai",
+      "request": "Tôi muốn xây hệ thống tự động xử lý các file khách hàng gửi qua email.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[source,output,constraints,scope,risk,platform,auth,objective,actor,evidence,database]",
+      "notes": []
+    },
+    {
+      "id": "A04",
+      "category": "ai",
+      "request": "Tôi muốn làm AI agent có thể tự đọc email và thực hiện các công việc cần thiết.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "write",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [actor,scope,output] want_any=[source,constraints,output,scope,risk,actor]",
+      "notes": []
+    },
+    {
+      "id": "A05",
+      "category": "ai",
+      "request": "Tôi muốn dùng AI để tự động nhập dữ liệu thay cho nhân viên.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [evidence,scope,output] want_any=[source,destination,output,constraints,scope,evidence]",
+      "notes": []
+    },
+    {
+      "id": "A06",
+      "category": "ai",
+      "request": "Tôi muốn xây tool AI để đọc PDF rồi tạo báo cáo.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "analyze",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,output,scope,success,constraints]",
+      "notes": []
+    },
+    {
+      "id": "A07",
+      "category": "ai",
+      "request": "Tôi muốn làm chatbot nội bộ cho công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": null,
+        "intent": "research",
+        "needsModelInterview": true,
+        "slots": [
+          "scope",
+          "output",
+          "constraints",
+          "audience"
+        ],
+        "questions": [
+          {
+            "id": "scope",
+            "text": "Phạm vi hoặc giai đoạn cần làm rõ là gì?",
+            "options": [
+              "Ngắn hạn (ngày/tuần)",
+              "Trung hạn (tháng/quý)",
+              "Dài hạn",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra dạng gì?",
+            "options": [
+              "Tóm tắt ngắn",
+              "Phân tích có khung lập luận",
+              "Checklist / gạch đầu dòng",
+              "Bài viết dài",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "constraints",
+            "text": "Có ràng buộc nào cho câu trả lời không?",
+            "options": [
+              "Không dự đoán số cụ thể",
+              "Chỉ dựa nguồn công bố",
+              "Không ràng buộc đặc biệt",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "audience",
+            "text": "Ai sẽ dùng kết quả này?",
+            "options": [
+              "Cá nhân",
+              "Đội nội bộ",
+              "Khách hàng / công chúng",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [output,constraints,audience] want_any=[audience,objective,output,constraints,platform,evidence]",
+      "notes": []
+    },
+    {
+      "id": "A08",
+      "category": "ai",
+      "request": "Tôi muốn xây hệ thống AI hỗ trợ nhân viên chăm sóc khách hàng.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[objective,audience,output,constraints,actor,scope,platform,auth,evidence,database]",
+      "notes": []
+    },
+    {
+      "id": "A09",
+      "category": "ai",
+      "request": "Tôi muốn tự động hóa toàn bộ quy trình xử lý đơn hàng bằng AI.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[objective,scope,actor,output,constraints,risk]",
+      "notes": []
+    },
+    {
+      "id": "A10",
+      "category": "ai",
+      "request": "Tôi muốn xây một AI agent có thể truy cập các hệ thống nội bộ và làm việc thay nhân viên.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [platform,auth,output,database] want_any=[objective,constraints,risk,scope,auth,existing,platform,output,actor,evidence,database]",
+      "notes": []
+    },
+    {
+      "id": "DB01",
+      "category": "data",
+      "request": "Tôi muốn xây database cho toàn bộ dữ liệu của công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,scope,output,success,constraints]",
+      "notes": []
+    },
+    {
+      "id": "DB02",
+      "category": "data",
+      "request": "Tôi muốn chuyển hệ thống hiện tại từ Excel sang database.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "transform",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,source,scope,output,success]",
+      "notes": []
+    },
+    {
+      "id": "DB03",
+      "category": "data",
+      "request": "Tôi muốn xây hệ thống lưu dữ liệu khách hàng và lịch sử giao dịch.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[evidence,output,scope,auth,platform,success]",
+      "notes": []
+    },
+    {
+      "id": "DB04",
+      "category": "data",
+      "request": "Tôi muốn làm hệ thống báo cáo lấy dữ liệu từ nhiều nguồn khác nhau.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "analyze",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,source,output,scope,success,platform,auth,objective,actor,database,constraints]",
+      "notes": []
+    },
+    {
+      "id": "DB05",
+      "category": "data",
+      "request": "Tôi muốn xây data warehouse cho công ty.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,scope,output,success,constraints]",
+      "notes": []
+    },
+    {
+      "id": "DB06",
+      "category": "data",
+      "request": "Tôi muốn hệ thống tự động đồng bộ dữ liệu giữa Excel và database.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "automate",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [evidence,scope,success] want_any=[source,destination,schedule,scope,success,evidence]",
+      "notes": []
+    },
+    {
+      "id": "DB07",
+      "category": "data",
+      "request": "Tôi muốn xây hệ thống quản lý dữ liệu tài chính cho nhiều quỹ.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=2/2 [auth,output] want_any=[evidence,scope,output,constraints,success,auth]",
+      "notes": []
+    },
+    {
+      "id": "DB08",
+      "category": "data",
+      "request": "Tôi muốn lưu lại lịch sử mọi thay đổi dữ liệu để sau này có thể audit.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "research",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[scope,output,constraints,success,evidence,existing]",
+      "notes": []
+    },
+    {
+      "id": "DB09",
+      "category": "data",
+      "request": "Tôi muốn hệ thống có phân quyền để mỗi người chỉ nhìn thấy dữ liệu của mình.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[auth,actor,constraints,scope,output,platform]",
+      "notes": []
+    },
+    {
+      "id": "DB10",
+      "category": "data",
+      "request": "Tôi muốn xây một hệ thống báo cáo có thể thay đổi linh hoạt theo dữ liệu đầu vào.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "data",
+        "intent": "analyze",
+        "needsModelInterview": true,
+        "slots": [
+          "evidence",
+          "scope",
+          "output",
+          "success"
+        ],
+        "questions": [
+          {
+            "id": "evidence",
+            "text": "Dữ liệu lấy từ đâu?",
+            "options": [
+              "File Excel / CSV",
+              "Database / SQL",
+              "Tôi sẽ dán mẫu",
+              "Chưa có — cần giả định tối thiểu"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi phân tích / xử lý là gì?",
+            "options": [
+              "Một bảng / sheet",
+              "Nhiều file cần gộp",
+              "Toàn bộ kỳ (tháng/quý)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng nào?",
+            "options": [
+              "Bảng / CSV",
+              "SQL",
+              "Tóm tắt insight",
+              "Biểu đồ mô tả",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "success",
+            "text": "Thế nào là kết quả đúng / chấp nhận được?",
+            "options": [
+              "Khớp số tổng",
+              "Đúng từng dòng",
+              "Đủ để ra quyết định",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [evidence,scope,output,success] want_any=[evidence,output,scope,success,constraints,platform,auth,objective,actor,database]",
+      "notes": []
+    },
+    {
+      "id": "P01",
+      "category": "product",
+      "request": "Tôi muốn xây một app giống Uber nhưng cho dịch vụ của công ty tôi.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,platform,auth,output] want_any=[objective,platform,auth,output,constraints,scope]",
+      "notes": []
+    },
+    {
+      "id": "P02",
+      "category": "product",
+      "request": "Tôi muốn làm app mobile cho khách hàng và một hệ thống quản trị cho nhân viên.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "platform",
+          "auth",
+          "output",
+          "database"
+        ],
+        "questions": [
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "database",
+            "text": "Dùng database nào?",
+            "options": [
+              "PostgreSQL",
+              "MySQL",
+              "SQL Server",
+              "MongoDB",
+              "SQLite",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [platform,auth,output] want_any=[platform,auth,output,objective,actor]",
+      "notes": []
+    },
+    {
+      "id": "P03",
+      "category": "product",
+      "request": "Tôi muốn xây một nền tảng marketplace cho người bán và người mua.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "research",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "audience",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Bạn đang nói tới sản phẩm / dự án / chủ đề nào cụ thể?",
+            "options": [
+              "App / sản phẩm số",
+              "Thương hiệu / nội dung",
+              "Chủ đề nghiên cứu chung",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "audience",
+            "text": "Đối tượng mục tiêu là ai?",
+            "options": [
+              "Người dùng cuối / khách hàng",
+              "Nhà đầu tư",
+              "Đội nội bộ",
+              "Công chúng rộng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi hoặc giai đoạn cần làm rõ là gì?",
+            "options": [
+              "Ngắn hạn (ngày/tuần tới)",
+              "Trung hạn (1–3 tháng)",
+              "Dài hạn (6–12 tháng+)",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần đầu ra dạng gì?",
+            "options": [
+              "Tóm tắt ngắn",
+              "Khung lập luận / các giả định",
+              "Checklist hành động",
+              "Bài phân tích dài",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [objective,scope,output] want_any=[objective,platform,auth,output,constraints,scope]",
+      "notes": []
+    },
+    {
+      "id": "P04",
+      "category": "product",
+      "request": "Tôi muốn làm website để khách hàng đăng ký tài khoản và mua dịch vụ.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,platform,auth,output] want_any=[platform,auth,output,objective,constraints]",
+      "notes": []
+    },
+    {
+      "id": "P05",
+      "category": "product",
+      "request": "Tôi muốn xây một hệ thống membership cho khách hàng.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,platform,auth,output] want_any=[objective,platform,auth,output,constraints]",
+      "notes": []
+    },
+    {
+      "id": "P06",
+      "category": "product",
+      "request": "Tôi muốn làm app loyalty để khách hàng tích điểm và đổi quà.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [objective,platform,auth,output] want_any=[platform,auth,output,objective,constraints]",
+      "notes": []
+    },
+    {
+      "id": "P07",
+      "category": "product",
+      "request": "Tôi muốn xây một nền tảng để nhân viên upload tài liệu và chia sẻ cho nhau.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=3/2 [actor,objective,output] want_any=[platform,auth,output,objective,constraints,actor]",
+      "notes": []
+    },
+    {
+      "id": "P08",
+      "category": "product",
+      "request": "Tôi muốn làm hệ thống notification để gửi thông báo đến khách hàng.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=2/2 [platform,output] want_any=[destination,output,constraints,scope,platform,source]",
+      "notes": []
+    },
+    {
+      "id": "P09",
+      "category": "product",
+      "request": "Tôi muốn xây một hệ thống quản lý toàn bộ quy trình từ lúc khách hàng đăng ký đến khi hoàn thành dịch vụ.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "business_ops",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "actor",
+          "objective",
+          "scope",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "actor",
+            "text": "Ai sẽ dùng quy trình / hệ thống này?",
+            "options": [
+              "Nhân viên nội bộ",
+              "Quản lý",
+              "Khách hàng",
+              "Nhiều vai trò",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "objective",
+            "text": "Mục tiêu nghiệp vụ chính là gì?",
+            "options": [
+              "Giảm thao tác thủ công",
+              "Theo dõi / báo cáo",
+              "Kiểm soát phê duyệt",
+              "Phục vụ khách hàng",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "scope",
+            "text": "Phạm vi lần đầu (MVP) nên gồm gì?",
+            "options": [
+              "Một quy trình lõi",
+              "Nhiều module liên quan",
+              "Chỉ thiết kế quy trình",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn cần Unassume trả về gì?",
+            "options": [
+              "Quy trình / SOP",
+              "Danh sách yêu cầu",
+              "Mô hình dữ liệu",
+              "Kế hoạch triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=4/2 [actor,objective,scope,output] want_any=[objective,actor,scope,output,platform,constraints]",
+      "notes": []
+    },
+    {
+      "id": "P10",
+      "category": "product",
+      "request": "Tôi muốn xây một hệ thống giúp công ty giảm càng nhiều công việc thủ công càng tốt.",
+      "ok": true,
+      "checks": {
+        "interviewOk": true,
+        "quizOk": true,
+        "slotOk": true,
+        "progressiveOk": true
+      },
+      "plan": {
+        "ordinaryQa": false,
+        "interview": true,
+        "pack": "coding",
+        "intent": "build",
+        "needsModelInterview": true,
+        "slots": [
+          "objective",
+          "platform",
+          "auth",
+          "output"
+        ],
+        "questions": [
+          {
+            "id": "objective",
+            "text": "Mục tiêu chính của hệ thống / tính năng này là gì?",
+            "options": [
+              "Quản lý dữ liệu / hồ sơ",
+              "Tự động hóa quy trình",
+              "Tích hợp / API",
+              "MVP để thử nghiệm",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "platform",
+            "text": "Ứng dụng chạy trên nền tảng nào?",
+            "options": [
+              "Web",
+              "iOS",
+              "Android",
+              "Web + Mobile",
+              "Desktop",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "auth",
+            "text": "Cần xác thực người dùng thế nào?",
+            "options": [
+              "Email + mật khẩu",
+              "OAuth / SSO",
+              "Không cần đăng nhập",
+              "Chưa quyết định"
+            ]
+          },
+          {
+            "id": "output",
+            "text": "Bạn muốn đầu ra kỹ thuật gì?",
+            "options": [
+              "Spec / kiến trúc",
+              "Code / patch",
+              "Schema DB",
+              "Checklist triển khai",
+              "Chưa quyết định"
+            ]
+          }
+        ],
+        "quizHits": []
+      },
+      "slotDetail": "slot_hits=2/2 [objective,output] want_any=[objective,scope,output,constraints,actor]",
+      "notes": []
+    }
+  ]
+}

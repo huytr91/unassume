@@ -70,9 +70,67 @@ export function filterCallAQuestions(
   })
 }
 
+export function isGrowthBrief(request: string): boolean {
+  return /viral|marketing|seo|go.?to.?market|lan tỏa|thu hút|engagement|chiến lược (nội dung|truyền thông)|growth|brand|thương hiệu|mạng xã hội|referral/i.test(
+    request,
+  )
+}
+
+export function isSoftwareBrief(request: string): boolean {
+  return /\b(app|api|backend|frontend|hệ thống|ứng dụng|crm|database|auth|login|agent|saas|web app|mobile)\b/i.test(
+    request,
+  )
+}
+
+export function isTabularDataBrief(request: string): boolean {
+  return /\b(excel|xlsx|csv|sheet|bảng|postgres|postgresql|sql|dashboard|pivot)\b/i.test(request)
+}
+
+const GROWTH_OPTIONS =
+  /mạng xã hội|nội dung\s*\/\s*seo|cộng đồng|referral|đa kênh|social|content\s*\/\s*seo|multi-channel|go.?to.?market/i
+const PRODUCT_BRAND_OPTIONS =
+  /app\s*\/\s*sản phẩm|thương hiệu\s*\/\s*nội dung|app\s*\/\s*digital product|brand\s*\/\s*content|sự kiện\s*\/\s*chiến dịch/i
+const EXCEL_OPTIONS = /file excel|excel\s*\/\s*csv|\.xlsx|một bảng\s*\/\s*sheet/i
+const DB_STACK_OPTIONS = /postgresql|mysql|mongodb|sql server|sqlite/i
+const AUTH_STACK_OPTIONS = /email\s*\+\s*mật khẩu|oauth\s*\/\s*sso|email\s*\+\s*password/i
+
 /**
- * Model-first merge: filtered Call A questions win (rewrite seed wording / options).
- * Seed only fills remaining slots up to 4.
+ * Drop questions whose options/text clearly belong to another problem class
+ * than the user's request (pack misroute / weak model echo).
+ */
+export function filterOutOfScopeQuestions(
+  request: string,
+  questions: PlannedQuestion[],
+): PlannedQuestion[] {
+  const growth = isGrowthBrief(request)
+  const software = isSoftwareBrief(request)
+  const tabular = isTabularDataBrief(request)
+  const pdfish = /\bpdf\b|ocr/i.test(request) && !tabular
+
+  return questions.filter((q) => {
+    const blob = `${q.label} ${q.text} ${q.options.join(' ')}`
+    if (!growth && (q.id === 'artifact' || GROWTH_OPTIONS.test(blob) || PRODUCT_BRAND_OPTIONS.test(blob))) {
+      return false
+    }
+    if (pdfish && (q.id === 'evidence' || EXCEL_OPTIONS.test(blob)) && !/pdf|ocr/i.test(blob)) {
+      return false
+    }
+    if (!software && (q.id === 'database' || q.id === 'auth' || q.id === 'platform') && DB_STACK_OPTIONS.test(blob)) {
+      return false
+    }
+    if (!software && q.id === 'auth' && AUTH_STACK_OPTIONS.test(blob)) {
+      return false
+    }
+    if (!software && q.id === 'platform' && /\b(web|ios|android|desktop)\b/i.test(blob) && !/đầu ra|output/i.test(q.text)) {
+      return false
+    }
+    return true
+  })
+}
+
+/**
+ * Model-owns merge: if Call A returns any allowed questions, use ONLY those (no seed pad).
+ * Seed is last-resort when the model produced nothing usable.
  */
 export function mergeCallAQuestions(
   seed: PlannedQuestion[],
@@ -81,14 +139,14 @@ export function mergeCallAQuestions(
 ): PlannedQuestion[] {
   const allow = new Set(allowedSlotIds.length ? allowedSlotIds : [...CALL_A_ALLOWED_SLOTS])
   const filtered = filterCallAQuestions(model, [...allow])
+    .filter((q) => allow.has(q.id))
+    .slice(0, 4)
+    .map((q) => ({ ...q, reason: 'Call A (model)' }))
+  if (filtered.length) return filtered
+
   const byId = new Map<string, PlannedQuestion>()
-  for (const q of filtered) {
-    if (!allow.has(q.id)) continue
-    byId.set(q.id, { ...q, reason: 'Call A (model)' })
-  }
   for (const q of seed) {
     if (byId.size >= 4) break
-    if (byId.has(q.id)) continue
     if (!allow.has(q.id)) continue
     byId.set(q.id, q)
   }
@@ -97,19 +155,21 @@ export function mergeCallAQuestions(
 
 export const CALL_A_SYSTEM = `You are Unassume Call A — a BRIEF clarifier, not a tutor and not a domain expert quiz.
 
-Mission: read the USER'S REQUEST and ask what is still MISSING so another AI can execute later.
-You pick the most relevant brief slots for THIS request (not generic templates).
-Local seedQuestions are hints only — rewrite text/options to match the request (e.g. PDF tool → ask about PDF pipeline, not Excel).
+Mission: YOU own the interview. Read the USER'S REQUEST and ask only what is still MISSING for THIS request.
+Local seedQuestions / packHint are optional noise — IGNORE any seed that does not fit the request
+(e.g. never ask social/SEO/channel, or "app vs brand", unless the user clearly asked about marketing/growth/viral).
 
 HARD RULES:
 1. NEVER ask subject-matter / knowledge questions about the topic (causes, who is affected, which factor, quiz options about the domain).
 2. NEVER ask the user to answer the content of their own request (e.g. "What causes gold prices to fall?").
 3. ONLY ask meta questions about how they want the work done (platform, auth, output form, scope, constraints, audience, evidence source, success criteria, etc.).
 4. Each question id MUST be one of the allowedSlotIds provided in the user JSON.
-5. 1–4 questions max. Short option hints only. UI always has "Other".
-6. Match the user's language (Vietnamese or English).
-7. Prefer slots that change the deliverable; skip slots already answered in alreadyConfirmed.
-8. Return ONE JSON object only.
+5. 1–4 questions max. Prefer 2–3 highly relevant questions over padding with generic ones.
+6. Short option hints that fit THIS request. UI always has "Other".
+7. Match the user's language (Vietnamese or English).
+8. Prefer slots that change the deliverable; skip slots already answered in alreadyConfirmed.
+9. Do NOT invent growth/channel questions for research/analysis that is not about go-to-market.
+10. Return ONE JSON object only.
 
 GOOD (meta / brief):
 - id: scope — "Phân tích cho giai đoạn / kỳ nào?"
@@ -118,10 +178,10 @@ GOOD (meta / brief):
 - id: audience — "Đối tượng đọc kết quả là ai?"
 - id: evidence — "Nguồn dữ liệu chính là gì?" (options must fit the request)
 
-BAD (forbidden — subject quiz):
+BAD (forbidden — subject quiz OR irrelevant pack noise):
 - "Nguyên nhân chính khiến giá vàng giảm là gì?"
-- "Ai bị ảnh hưởng bởi sự sụt giảm giá vàng?"
-- "Yếu tố bên ngoài ảnh hưởng giá vàng là gì?"
+- "Ưu tiên kênh: Mạng xã hội / SEO" when the request is not about marketing/growth
+- "App / thương hiệu / chủ đề nghiên cứu" when the subject is already clear in the request
 - Any multiple-choice that answers the user's topic instead of clarifying the brief.
 
 JSON shape:

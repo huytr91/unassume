@@ -3,6 +3,8 @@ import {
   CALL_A_ALLOWED_SLOTS,
   CALL_A_SYSTEM,
   filterCallAQuestions,
+  filterOutOfScopeQuestions,
+  isGrowthBrief,
   mergeCallAQuestions,
   metaQuestionsForSlots,
 } from './rag/call-a-policy.ts'
@@ -380,7 +382,8 @@ async function callA(args: {
   intent: string
   packId: string | null
   allowedSlotIds: string[]
-  seedQuestions: PlannedQuestion[]
+  /** Slot ids only — never pack wording (avoids biasing the model). */
+  suggestedSlotIds: string[]
   chat: ChatFn
   signal?: AbortSignal
 }): Promise<PlannedQuestion[]> {
@@ -399,45 +402,55 @@ async function callA(args: {
           intent: args.intent,
           packHint: args.packId,
           alreadyConfirmed: args.confirmed,
-          seedQuestions: args.seedQuestions.map((q) => ({
-            id: q.id,
-            label: q.label,
-            text: q.text,
-            options: q.options,
-          })),
+          suggestedSlotIds: args.suggestedSlotIds,
           allowedSlotIds: args.allowedSlotIds,
           instruction:
-            'Model-first: pick 1–4 best allowedSlotIds for THIS request. Rewrite seedQuestions to fit. Never quiz subject-matter knowledge.',
+            'You own the interview. Write 1–4 NEW questions for THIS request. Do not copy generic pack templates. No social/SEO/channel unless marketing/growth. No Excel options for PDF-only. No Postgres/auth unless building software. Never quiz subject-matter knowledge.',
         }, null, 2),
       },
     ],
   })
   const parsed = parseModelQuestions(extractJson(content))
-  const filtered = filterCallAQuestions(parsed, args.allowedSlotIds)
+  const filtered = filterOutOfScopeQuestions(
+    args.request,
+    filterCallAQuestions(parsed, args.allowedSlotIds),
+  )
   if (filtered.length) return filtered
-  return metaQuestionsForSlots(args.allowedSlotIds, detectLocale(args.request))
+  // Model empty — generic meta only (never pack channel / brand / Excel templates)
+  const safe = (args.suggestedSlotIds.length
+    ? args.suggestedSlotIds
+    : ['objective', 'output', 'scope', 'constraints']
+  )
+    .filter((id) => CALL_A_ALLOWED_SLOTS.has(id) && (id !== 'artifact' || isGrowthBrief(args.request)))
+    .slice(0, 4)
+  return filterOutOfScopeQuestions(
+    args.request,
+    metaQuestionsForSlots(safe, detectLocale(args.request)),
+  ).slice(0, 4)
 }
 
 function clarifyAllowlist(args: {
   seedIds: string[]
   missingSlots: string[]
-  packSlots?: string[]
+  request: string
 }): string[] {
-  const ids = new Set<string>()
-  const core = ['objective', 'scope', 'output', 'constraints', 'audience', 'evidence', 'success']
-  for (const id of [
-    ...args.seedIds,
-    ...args.missingSlots,
-    ...(args.packSlots ?? []),
-    ...core,
-  ]) {
+  const ids = new Set<string>([...CALL_A_ALLOWED_SLOTS])
+  for (const id of [...args.seedIds, ...args.missingSlots]) {
     if (CALL_A_ALLOWED_SLOTS.has(id)) ids.add(id)
   }
-  // If still thin (no pack / empty seed), open full allowlist so Call A can choose
-  if (ids.size < 4) {
-    for (const id of CALL_A_ALLOWED_SLOTS) ids.add(id)
-  }
+  if (!isGrowthBrief(args.request)) ids.delete('artifact')
   return [...ids]
+}
+
+function genericMetaFallback(request: string, slotIds: string[]): InterviewQuestion[] {
+  const locale = detectLocale(request)
+  const safe = (slotIds.length ? slotIds : ['objective', 'output', 'scope', 'constraints'])
+    .filter((id) => id !== 'artifact' || isGrowthBrief(request))
+    .slice(0, 4)
+  const qs = filterOutOfScopeQuestions(request, metaQuestionsForSlots(safe, locale))
+  return (qs.length ? qs : metaQuestionsForSlots(['objective', 'output', 'scope', 'constraints'], locale))
+    .slice(0, 4)
+    .map(toInterview)
 }
 
 export async function runInterviewTurn(args: {
@@ -465,12 +478,47 @@ export async function runInterviewTurn(args: {
   const locale = planLocale(args.request)
 
   if (args.forceClarify && confirmed.length) {
-    const followQs = buildFollowUpQuestions(
+    const suggested = nextClarifySlots(
       args.request,
       confirmed.map((f) => ({ id: f.id, value: f.value })),
-      locale,
-    ).map(toInterview)
-    const questions = ensureQuestions(followQs, args.request, ['objective', 'audience', 'artifact', 'output'])
+    )
+    const allowedSlotIds = clarifyAllowlist({
+      seedIds: suggested,
+      missingSlots: suggested,
+      request: args.request,
+    })
+    let questions: InterviewQuestion[] = []
+    let source: InterviewTurn['source'] = 'model'
+    try {
+      const modelQs = await callA({
+        provider: args.provider,
+        apiKey: args.apiKey,
+        model: clarifyModel,
+        request: args.request,
+        chat: args.chat,
+        signal: args.signal,
+        confirmed,
+        intent,
+        packId: pack?.id ?? null,
+        allowedSlotIds,
+        suggestedSlotIds: suggested,
+      })
+      const merged = mergeCallAQuestions([], modelQs, allowedSlotIds)
+      questions = merged.length
+        ? merged.map(toInterview)
+        : genericMetaFallback(args.request, suggested)
+      source = merged.length ? 'model' : 'fallback'
+    } catch (error) {
+      if (args.signal?.aborted) throw error
+      // Last resort: local meta (growth-aware), never hardcode artifact
+      questions = buildFollowUpQuestions(
+        args.request,
+        confirmed.map((f) => ({ id: f.id, value: f.value })),
+        locale,
+      ).map(toInterview)
+      if (!questions.length) questions = genericMetaFallback(args.request, suggested)
+      source = 'fallback'
+    }
     return {
       status: 'NOT_CLEAR',
       progress: progress(confirmed.length, questions.length, false),
@@ -485,7 +533,7 @@ export async function runInterviewTurn(args: {
       reasonSummary: locale === 'vi'
         ? 'Bổ sung thêm chi tiết để có câu trả lời cụ thể hơn.'
         : 'Add a few more details for a more concrete answer.',
-      source: 'fallback',
+      source,
       meta: { intent, pack: pack?.id ?? null },
     }
   }
@@ -508,14 +556,19 @@ export async function runInterviewTurn(args: {
       }
     }
 
-    let questions = plan.questions.map(toInterview)
-    let source: InterviewTurn['source'] = plan.source === 'rag' ? 'rag' : plan.source === 'fallback' ? 'fallback' : 'rag'
+    let questions: InterviewQuestion[] = []
+    let source: InterviewTurn['source'] = 'model'
     const seedIds = plan.questions.map((q) => q.id)
     const allowedSlotIds = clarifyAllowlist({
       seedIds,
       missingSlots: plan.missingSlots,
-      packSlots: plan.pack?.questions.map((q) => q.slot),
+      request: args.request,
     })
+    const metaFallback = () =>
+      genericMetaFallback(
+        args.request,
+        seedIds.length ? seedIds : ['objective', 'output', 'scope', 'constraints'],
+      )
 
     if (plan.needsModelInterview) {
       try {
@@ -530,21 +583,27 @@ export async function runInterviewTurn(args: {
           intent: plan.intent,
           packId: plan.pack?.id ?? null,
           allowedSlotIds,
-          seedQuestions: plan.questions,
+          suggestedSlotIds: seedIds,
         })
-        const merged = mergeCallAQuestions(plan.questions, modelQs, allowedSlotIds)
-        questions = merged.map(toInterview)
-        source = modelQs.length
-          ? (plan.questions.length ? 'merged' : 'model')
-          : source
+        const merged = mergeCallAQuestions([], modelQs, allowedSlotIds)
+        if (merged.length) {
+          questions = merged.map(toInterview)
+          source = 'model'
+        } else {
+          questions = metaFallback()
+          source = 'fallback'
+        }
       } catch (error) {
         if (args.signal?.aborted) throw error
-        questions = ensureQuestions(questions, args.request, seedIds.length ? seedIds : allowedSlotIds)
+        questions = metaFallback()
         source = 'fallback'
       }
+    } else {
+      questions = metaFallback()
+      source = 'fallback'
     }
 
-    questions = ensureQuestions(questions, args.request, seedIds.length ? seedIds : allowedSlotIds)
+    if (!questions.length) questions = metaFallback()
 
     return {
       status: 'NOT_CLEAR',
@@ -586,8 +645,8 @@ export async function runInterviewTurn(args: {
   }
 
   const follow = planFollowUps(args.request, answerSlots, hints)
-  let questions = follow.questions.map(toInterview)
-  let source: InterviewTurn['source'] = follow.questions.length ? 'rag' : 'fallback'
+  let questions: InterviewQuestion[] = []
+  let source: InterviewTurn['source'] = 'model'
   const seedIds = follow.questions.map((q) => q.id)
   const narrow = follow.missingSlots.length
     ? follow.missingSlots
@@ -597,14 +656,10 @@ export async function runInterviewTurn(args: {
   const allowedSlotIds = clarifyAllowlist({
     seedIds,
     missingSlots: narrow,
-    packSlots: pack?.questions.map((q) => q.slot),
+    request: args.request,
   })
-
-  // Seed local meta if empty — Call A still runs (model-first)
-  if (!questions.length) {
-    questions = ensureQuestions([], args.request, narrow)
-    source = 'fallback'
-  }
+  const suggestedSlotIds = seedIds.length ? seedIds : narrow
+  const metaFallback = () => genericMetaFallback(args.request, suggestedSlotIds)
 
   if (follow.needsModelInterview) {
     try {
@@ -619,41 +674,27 @@ export async function runInterviewTurn(args: {
         intent,
         packId: pack?.id ?? null,
         allowedSlotIds,
-        seedQuestions: follow.questions.length
-          ? follow.questions
-          : questions.map((q) => ({
-              id: q.id,
-              label: q.label || q.id,
-              text: q.text,
-              options: q.options,
-              priority: q.priority,
-              reason: 'local',
-            })),
+        suggestedSlotIds,
       })
-      const merged = mergeCallAQuestions(
-        questions.map((q) => ({
-          id: q.id,
-          label: q.label || q.id,
-          text: q.text,
-          options: q.options,
-          priority: q.priority,
-          reason: 'local',
-        })),
-        modelQs,
-        allowedSlotIds,
-      )
-      questions = merged.map(toInterview)
-      source = modelQs.length
-        ? (follow.questions.length || source === 'fallback' ? 'merged' : 'model')
-        : source
+      const merged = mergeCallAQuestions([], modelQs, allowedSlotIds)
+      if (merged.length) {
+        questions = merged.map(toInterview)
+        source = 'model'
+      } else {
+        questions = metaFallback()
+        source = 'fallback'
+      }
     } catch (error) {
       if (args.signal?.aborted) throw error
-      questions = ensureQuestions(questions, args.request, narrow)
+      questions = metaFallback()
       source = 'fallback'
     }
+  } else {
+    questions = metaFallback()
+    source = 'fallback'
   }
 
-  questions = ensureQuestions(questions, args.request, narrow)
+  if (!questions.length) questions = metaFallback()
 
   return {
     status: 'NOT_CLEAR',

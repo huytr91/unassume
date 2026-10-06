@@ -77,6 +77,7 @@ export const researchPack: DomainPack = {
       },
       priority: 'important',
     },
+    // Channel (artifact) is NOT a first-turn seed — only after growth/viral signals
     {
       slot: 'artifact',
       label: { vi: 'Kênh / hình thức', en: 'Channel / format' },
@@ -89,6 +90,7 @@ export const researchPack: DomainPack = {
         en: ['Social', 'Content / SEO', 'Community / referral', 'Multi-channel', 'Not decided'],
       },
       priority: 'important',
+      skipIfRequestMatches: /^(?!.*(viral|marketing|seo|go.?to.?market|lan tỏa|thu hút|engagement|chiến lược (nội dung|truyền thông)|growth|brand)).*$/i,
     },
   ],
   followUps: [
@@ -99,7 +101,7 @@ export const researchPack: DomainPack = {
     },
     {
       fromSlot: 'objective',
-      whenValueMatches: /phương án khác|other|mô tả/i,
+      whenValueMatches: /phương án khác|other|mô tả|viral|marketing|growth/i,
       askSlot: 'audience',
     },
   ],

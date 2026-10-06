@@ -10,6 +10,9 @@
     "lint": "oxlint",
     "test:gold": "tsx server/rag/run-gold.ts",
     "test:compare": "tsx server/rag/compare-harness.ts",
+    "test:sample50": "tsx server/rag/run-sample50.ts",
+    "test:everyday50": "tsx server/rag/compare-harness.ts --file=everyday-50.json --json",
+    "test:system50": "tsx server/rag/compare-harness.ts --file=system-build-50.json --json",
     "test:live": "tsx server/rag/live-e2e.ts"
   },
   "dependencies": {
