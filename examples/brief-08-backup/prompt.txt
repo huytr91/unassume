@@ -1,0 +1,5 @@
+Làm hệ thống backup cho FlowForge, mất dữ liệu là chết.
+
+Fact đã biết:
+- Dữ liệu là SQLite trên máy KH.
+- Ảnh chụp khoảng 9GB/tháng.
