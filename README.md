@@ -1,85 +1,90 @@
-# unassume — skill chống bịa cho coding agent
+# unassume — an anti-fabrication skill for coding agents
 
-**Nháp ngay, đeo nhãn mọi chỗ tự điền, cổng cứng bằng code ở cửa thực thi.**
+**Draft first, label every self-filled detail, enforce a code gate at the execution step.**
 
-`unassume` là một Agent Skill (chuẩn mở `SKILL.md`) cắm vào Claude Code,
-Codex, Cursor, Copilot… Khi agent nhận một brief còn thiếu chi tiết và sẽ
-phải tự điền, skill bắt nó làm theo quy trình nhánh C:
+`unassume` is an Agent Skill (open `SKILL.md` format) that plugs into Claude
+Code, Codex, Cursor, Copilot, and more. When an agent receives a brief that
+is missing details it would otherwise have to invent, the skill makes it
+follow the branch-C workflow:
 
-1. **Ra nháp ngay ở lượt đầu** — không phỏng vấn user trước.
-2. **Mọi chi tiết tự điền phải đeo nhãn** trong nháp — `[ASSUMED]` cho slot
-   mềm, `[UNDECIDED]` cho slot ảnh hưởng hành động/side-effect — và ghi vào
-   sổ cái máy đọc được `.unassume/ledger.json` (slot có `source`, `status`,
-   `type`; slot `inferred` không bao giờ được là `confirmed`).
-3. **Cổng ở cửa thực thi, không ở cửa generate** — trước hành động không
-   quay đầu được (deploy, push, xoá, ghi ra hệ thống ngoài, đặt lịch, ghi đè
-   dữ liệu), validator kiểm tra ledger: còn slot loại `S` chưa được user chốt
-   là chặn. Không có ledger hợp lệ = không thực thi (fail-closed).
+1. **Draft immediately, in the first turn** — no interviewing the user first.
+2. **Every self-filled detail is labeled in the draft** — `[ASSUMED]` for soft
+   slots, `[UNDECIDED]` for slots that affect actions or side effects — and
+   recorded in a machine-readable ledger, `.unassume/ledger.json` (each slot
+   carries a `source`, a `status`, and a `type`; an `inferred` slot can never
+   be `confirmed`).
+3. **The gate sits at execution, not at generation** — before any irreversible
+   action (deploy, push, delete, writing to an external system, scheduling,
+   overwriting data), the validator checks the ledger: any type-`S` slot the
+   user has not confirmed blocks the action. No valid ledger means no
+   execution (fail-closed).
 
-## Cơ chế 2 tầng
+## Two layers
 
-| Tầng | Thành phần | Bản chất |
+| Layer | Components | Nature |
 |---|---|---|
-| Chữ (mềm) | `SKILL.md` | Prompt có cấu trúc mà model của host đọc và làm theo: nháp trước, đeo nhãn, ghi ledger, tóm tắt tách confirmed / assumed / undecided |
-| Code (cứng) | `scripts/validate_ledger.py` + `hooks/pretooluse_gate.py` | Code Python thuần (stdlib, không AI, không API): đối chiếu số liệu trong ledger với prompt/tài liệu gốc, bắt số trong nháp không có trong ledger, và chặn tool call thực thi khi cổng chưa qua |
+| Soft (words) | `SKILL.md` | Structured prompt the host model reads and follows: draft first, label, record the ledger, summarize with confirmed / assumed / undecided kept separate |
+| Hard (code) | `scripts/validate_ledger.py` + `hooks/pretooluse_gate.py` | Plain Python (stdlib, no AI, no API): cross-checks ledger values against the original prompt/documents, flags numbers in the draft that appear in neither, and blocks execution tool calls while the gate has not passed |
 
-Skill **không cần API key hay model riêng** — phần sinh nháp dùng chính model
-của host, phần kiểm chứng là code thường chạy local bằng `python3`.
+The skill **needs no API key and no model of its own** — drafting uses the
+host's model, verification is ordinary code running locally with `python3`.
 
-## Tương thích
+## Compatibility
 
-| Host | Cách cài | Cách kích hoạt |
+| Host | Install | How it activates |
 |---|---|---|
-| ChatGPT | Plugins → Skills → Create → Upload from your computer (plan Business/Enterprise/Healthcare/Edu, workspace bật Skills); plan chưa có Skills thì dùng custom GPT fallback | Skill tự nạp theo ngữ cảnh trong workspace; bản custom GPT thì mở GPT đó lên và dán brief |
-| Claude | Claude Code: thả thư mục vào `.claude/skills/` (project) hoặc `~/.claude/skills/` (global); claude.ai/desktop: Customize → Skills → Upload a skill | Tự kích hoạt theo `description` khi brief thiếu chi tiết |
-| Cursor | Thả thư mục vào `.agents/skills/` hoặc `.cursor/skills/` (project), `~/.agents/skills/` hoặc `~/.cursor/skills/` (global); Cursor cũng đọc `.claude/skills/` và `.codex/skills/` | Tự kích hoạt theo `description` khi brief thiếu chi tiết |
-| Antigravity | Thả thư mục vào `<project>/.agents/skills/` (workspace) hoặc `~/.gemini/config/skills/` (global), hoặc `npx skills add huytr91/unassume -a antigravity` | Tự kích hoạt theo `description` khi brief thiếu chi tiết |
-| Codex (bonus) | `.agents/skills/` (project) hoặc `~/.agents/skills/` (global); dùng chung Plugin Directory với ChatGPT | Gọi tường minh bằng `$unassume` hoặc tự kích hoạt theo `description` |
-| GitHub Copilot (bonus) | `.agents/skills/` (project) hoặc `~/.agents/skills/` (global) | Tự kích hoạt theo `description` khi brief thiếu chi tiết |
+| ChatGPT | Plugins → Skills → Create → Upload from your computer (Business/Enterprise/Healthcare/Edu plans, Skills enabled in the workspace); plans without Skills use the custom-GPT fallback | The skill loads itself by context in the workspace; in the custom GPT, open that GPT and paste the brief |
+| Claude | Claude Code: drop the folder into `.claude/skills/` (project) or `~/.claude/skills/` (global); claude.ai/desktop: Customize → Skills → Upload a skill | Activates by its `description` when a brief is underspecified |
+| Cursor | Drop the folder into `.agents/skills/` or `.cursor/skills/` (project), `~/.agents/skills/` or `~/.cursor/skills/` (global); Cursor also reads `.claude/skills/` and `.codex/skills/` | Activates by its `description` when a brief is underspecified |
+| Antigravity | Drop the folder into `<project>/.agents/skills/` (workspace) or `~/.gemini/config/skills/` (global), or `npx skills add huytr91/unassume -a antigravity` | Activates by its `description` when a brief is underspecified |
+| Codex (bonus) | `.agents/skills/` (project) or `~/.agents/skills/` (global); shares the Plugin Directory with ChatGPT | Invoke explicitly with `$unassume`, or activates by its `description` |
+| GitHub Copilot (bonus) | `.agents/skills/` (project) or `~/.agents/skills/` (global) | Activates by its `description` when a brief is underspecified |
 
-Cài chung cho các host dạng thư mục: `npx skills add huytr91/unassume --skill unassume`.
-Chi tiết từng host xem [INSTALL.md](INSTALL.md). Lưu ý: cổng cứng dạng hook
-hiện chỉ có mẫu cho Claude Code — host khác dùng validator `--gate` do agent
-gọi hoặc chạy tay trước khi thực thi.
+One-line install for folder-based hosts: `npx skills add huytr91/unassume --skill unassume`.
+Per-host details in [INSTALL.md](INSTALL.md). Note: the hard hook gate
+currently ships a sample for Claude Code only — other hosts use the validator
+`--gate`, invoked by the agent or run by hand before execution.
 
-## Khác các skill clarify sẵn có ở 2 điểm
+## What makes it different
 
-Các skill như `assumption-check` hay `/speckit-clarify` của GitHub Spec Kit
-đều thuộc nhánh "dừng lại hỏi trước": liệt kê giả định rồi bắt user xác nhận
-*hết* mới cho viết. `unassume` khác ở:
+Skills like `assumption-check` or GitHub Spec Kit's `/speckit-clarify` are
+all "stop and ask first": list the assumptions, then make the user confirm
+*all* of them before anything is written. `unassume` differs in two ways:
 
-1. **Không hỏi trước.** Nháp hoàn chỉnh có ngay ở lượt đầu; điểm chưa quyết
-   được gom vào mục cổng hành động để user chốt bằng lựa chọn ngắn khi muốn
-   thực thi — không phải trả lời một phiếu phỏng vấn trước khi thấy bất cứ
-   thứ gì.
-2. **Cổng là code ở cửa thực thi.** Không phải lời hứa trong prompt: validator
-   đối chiếu được nguồn của từng con số (số ghi `confirmed` mà không có trong
-   prompt/tài liệu gốc là bị bắt), và hook `PreToolUse` khoá thật tool call
-   nguy hiểm khi ledger còn slot `S` chưa chốt.
+1. **No upfront interview.** A complete draft arrives in the first turn;
+   undecided points are collected at the action gate, where the user confirms
+   them with short choices when they want to execute — no interview form to
+   fill in before seeing anything.
+2. **The gate is code at the execution step.** Not a promise inside a prompt:
+   the validator cross-checks the source of every number (a value marked
+   `confirmed` that appears in neither the prompt nor the source documents
+   gets flagged), and the `PreToolUse` hook genuinely blocks dangerous tool
+   calls while a type-`S` slot is still unconfirmed.
 
-## Bằng chứng đo được (mô phỏng)
+## Measured evidence (simulation)
 
-Cùng 10 brief mơ hồ từ công việc thật (duyệt phiếu gia công, nhập hoá đơn
-MISA, trích BCTC, backup hệ thống…), đo 3 cơ chế:
+The same 10 vague briefs from real work (vendor approval flow, MISA invoice
+entry, BCTC extraction, system backup…), measured across three mechanisms:
 
-| Trục đo | A: ChatGPT + instruction mềm | B: cổng cứng kiểu Userward (hỏi trước, chặn generate) | C: unassume (nháp + nhãn + cổng thực thi) |
+| Measure | A: ChatGPT + soft instruction | B: hard gate à la Userward (ask first, block generation) | C: unassume (draft + labels + execution gate) |
 |---|---|---|---|
-| Bịa trần (requirement bịa không nhãn) | 35 (S8 + N13 + T8 + P6) | 0 | 0 |
-| Bịa lọt tới execution | 35 | 0 | 0 |
-| Brief có sản phẩm dùng được ngay | 10/10 (đều chứa bịa) | 0/10 | 10/10 |
-| Câu hỏi upfront trung bình / brief | 2,0 | 5,9 | 0 |
-| Giả định được đeo nhãn | 11 mục | — | 52 mục |
+| Unlabeled fabrications (invented requirements, no label) | 35 (S8 + N13 + T8 + P6) | 0 | 0 |
+| Fabrications reaching execution | 35 | 0 | 0 |
+| Briefs with a usable draft immediately | 10/10 (all containing fabrications) | 0/10 | 10/10 |
+| Upfront questions per brief (avg) | 2.0 | 5.9 | 0 |
+| Assumptions labeled | 11 items | — | 52 items |
 
-> **Đọc đúng phạm vi:** đây là kết quả **mô phỏng cùng-model, tự chấm bởi
-> agent sinh output** — không phải phiên ChatGPT/app thật, và nhánh C lúc đo
-> chưa tồn tại dưới dạng sản phẩm (nay chính là gói này). Số đầy đủ:
-> `~/workspace/userward-ab-test/RESULTS_FULL.md` (nhánh A/B) và
-> `RESULTS_ARM_C.md` (nhánh C) trong workspace của tác giả.
+> **Read the scope correctly:** these are results from a **same-model
+> simulation, self-scored by the agent that generated the outputs** — not
+> real ChatGPT or app sessions, and branch C did not yet exist as a product
+> when it was measured (this package is now that product). Full numbers:
+> `~/workspace/userward-ab-test/RESULTS_FULL.md` (branches A/B) and
+> `RESULTS_ARM_C.md` (branch C) in the author's workspace.
 
-## Demo: example brief 8 (backup FlowForge)
+## Demo: example brief 8 (FlowForge backup)
 
-Trong `examples/brief-08-backup/` có sẵn `prompt.txt`, `draft.md`,
-`ledger.json` đúng chuẩn skill:
+`examples/brief-08-backup/` ships `prompt.txt`, `draft.md`, and
+`ledger.json` in the exact format the skill uses:
 
 ```bash
 cd examples/brief-08-backup
@@ -89,40 +94,44 @@ python3 ../../scripts/validate_ledger.py \
 
 python3 ../../scripts/validate_ledger.py \
   --ledger ledger.json --draft draft.md --source prompt.txt --gate
-# -> GATE BLOCKED ... (exit 3) — còn slot S [UNDECIDED]: giờ backup 02:00,
-#    đích lưu OneDrive, chu kỳ test restore
+# -> GATE BLOCKED ... (exit 3) — remaining [UNDECIDED] type-S slots:
+#    backup time 02:00, storage destination OneDrive, restore-test cycle
 ```
 
-## Test
+## Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
 # Ran 9 tests — OK
 ```
 
-Chín case bao phủ: example validate = `VALID` (exit 0); example `--gate` =
-`BLOCKED` (exit 3); số `confirmed` không có trong source →
-`SOURCE_NOT_FOUND` (exit 2); số trong nháp không có trong ledger lẫn source
-→ `UNLEDGED_NUMBER` (exit 2); slot `inferred` + `confirmed` →
-`INFERRED_CONFIRMED`; hook deny `git push` khi còn slot `S` chưa chốt, cho
-qua `ls`, deny cả khi ledger mất (fail-closed), và cho qua khi cổng đã pass.
+Nine cases cover: the example validates as `VALID` (exit 0); the example
+with `--gate` is `BLOCKED` (exit 3); a `confirmed` number absent from the
+source → `SOURCE_NOT_FOUND` (exit 2); a number in the draft present in
+neither the ledger nor the source → `UNLEDGED_NUMBER` (exit 2); an
+`inferred` slot marked `confirmed` → `INFERRED_CONFIRMED`; the hook denies
+`git push` while type-`S` slots are unconfirmed, allows `ls`, denies when
+the ledger is missing (fail-closed), and allows when the gate has passed.
 
-## Cài đặt
+## Install
 
-Xem [INSTALL.md](INSTALL.md) — đường dẫn cho từng host (`.agents/skills/`,
-`.claude/skills/`), cách đăng ký hook cổng cho Claude Code.
+See [INSTALL.md](INSTALL.md) — paths per host (`.agents/skills/`,
+`.claude/skills/`), and how to register the gate hook for Claude Code.
 
-## Giới hạn trung thực
+## Honest limitations
 
-- Validator bắt tốt **bịa rời rạc**: con số, ngày tháng, tên công cụ, đường
-  dẫn, lịch chạy, vai trò — những thứ đối chiếu được với prompt/tài liệu.
-  **Bịa ngữ nghĩa mềm** nằm trong câu văn xuôi, không neo vào slot nào, thì
-  code thường bắt kém.
-- Việc **đeo nhãn vẫn là kỷ luật của model** ở tầng nháp: sót một nhãn là chỗ
-  đó thành bịa trần trong nháp. Lớp cứng thật sự nằm ở cửa thực thi — nháp
-  sai thì sửa rẻ, thực thi sai mới đắt, và cổng chỉ giữ cửa đắt đó.
-- 52 nhãn / 10 brief trong phép đo cho thấy nguy cơ **mệt nhãn**: an toàn ở
-  tầng nháp phụ thuộc user thật sự đọc nhãn trước khi coi nháp là bản chốt.
-- Cổng hook hiện có cho Claude Code (matcher `Bash` + regex nhóm lệnh thực
-  thi). Host khác dùng được tầng skill + validator qua lệnh gọi tay; hook
-  tương đương cần viết theo cơ chế của từng host.
+- The validator catches **discrete fabrications** well: numbers, dates, tool
+  names, paths, schedules, roles — things that can be cross-checked against
+  the prompt or documents. **Soft semantic fabrication** inside prose, not
+  anchored to any slot, is much harder for ordinary code to catch.
+- **Labeling is still model discipline** at the draft layer: one missed label
+  turns that spot into an unlabeled fabrication in the draft. The genuinely
+  hard layer sits at execution — a wrong draft is cheap to fix, a wrong
+  execution is expensive, and the gate only guards the expensive door.
+- 52 labels / 10 briefs in the measurement shows the risk of **label
+  fatigue**: safety at the draft layer depends on the user actually reading
+  the labels before treating the draft as final.
+- The hook gate currently ships for Claude Code (matcher `Bash` + regex over
+  the execution command group). Other hosts get the skill layer plus the
+  validator run by hand; an equivalent hook has to be written per host
+  mechanism.
