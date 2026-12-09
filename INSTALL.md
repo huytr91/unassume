@@ -1,154 +1,160 @@
-# Cài đặt unassume
+# Installing unassume
 
-Skill này **không cần API key, không cần model riêng**: phần sinh nháp dùng
-model của host (ChatGPT, Claude, Cursor, Antigravity, Codex…), phần kiểm
-chứng là script Python 3 (chỉ dùng stdlib) chạy local. Yêu cầu duy nhất khi
-cài dạng thư mục: máy có `python3`.
+This skill **needs no API key and no model of its own**: drafting uses the
+host's model (ChatGPT, Claude, Cursor, Antigravity, Codex…), and verification
+is a Python 3 script (stdlib only) that runs locally. The only requirement
+for a folder install is `python3` on the machine.
 
-## Tương thích
+## Compatibility
 
-| Host | Dạng cài | Cổng cứng (hook) |
+| Host | Install form | Hard gate (hook) |
 |---|---|---|
-| ChatGPT | Upload zip qua Plugins → Skills (plan có Skills) hoặc custom GPT (fallback) | Không — chỉ tầng mềm + validator khi agent tự gọi |
-| Claude | Claude Code: thư mục skills; claude.ai/desktop: Upload a skill | Có mẫu hook `PreToolUse` cho Claude Code |
-| Cursor | Thư mục skills (`.agents/skills/`, `.cursor/skills/`…) | Không có mẫu hook — dùng validator `--gate` chạy tay/agent gọi |
-| Antigravity | Thư mục skills (`.agents/skills/` workspace, `~/.gemini/config/skills/` global) | Không có mẫu hook — dùng validator `--gate` chạy tay/agent gọi |
-| Codex (bonus) | Thư mục skills `.agents/skills/`; dùng chung Plugin Directory với ChatGPT | Không có mẫu hook — dùng validator `--gate` chạy tay/agent gọi |
-| GitHub Copilot (bonus) | Thư mục skills `.agents/skills/` | Không có mẫu hook — dùng validator `--gate` chạy tay/agent gọi |
+| ChatGPT | Upload the zip via Plugins → Skills (plans with Skills) or a custom GPT (fallback) | No — soft layer + validator when the agent calls it |
+| Claude | Claude Code: skills folder; claude.ai/desktop: Upload a skill | Sample `PreToolUse` hook for Claude Code |
+| Cursor | Skills folder (`.agents/skills/`, `.cursor/skills/`…) | No hook sample — use the validator `--gate`, run by hand or called by the agent |
+| Antigravity | Skills folder (`.agents/skills/` in the workspace, `~/.gemini/config/skills/` globally) | No hook sample — use the validator `--gate`, run by hand or called by the agent |
+| Codex (bonus) | Skills folder `.agents/skills/`; shares the Plugin Directory with ChatGPT | No hook sample — use the validator `--gate`, run by hand or called by the agent |
+| GitHub Copilot (bonus) | Skills folder `.agents/skills/` | No hook sample — use the validator `--gate`, run by hand or called by the agent |
 
-> **Nói thẳng về cổng cứng:** hiện chỉ có mẫu hook chạy sẵn cho **Claude
-> Code**. Các host khác dùng được đầy đủ tầng skill (nháp + nhãn + ledger) và
-> validator `--gate` do agent gọi hoặc bạn chạy tay trước khi thực thi —
-> không có hook tự động khoá tool call. Đừng hiểu bảng trên là hook chạy
-> được mọi nơi.
+> **Plainly, about the hard gate:** a ready-made hook currently exists only
+> for **Claude Code**. Other hosts get the full skill layer (draft + labels +
+> ledger) and the validator `--gate`, which the agent calls or you run by hand
+> before executing — there is no hook that automatically blocks tool calls.
+> Do not read the table above as "the hook works everywhere".
 
-## Cài nhanh bằng skills CLI (mọi host thư mục)
+## Quick install with the skills CLI (all folder-based hosts)
 
-Sau khi repo `huytr91/unassume` đã public dạng skill:
+Now that the `huytr91/unassume` repo is public in skill form:
 
 ```bash
 npx skills add huytr91/unassume --skill unassume
 ```
 
-Riêng Antigravity, chỉ định đích:
+For Antigravity specifically, name the target:
 
 ```bash
 npx skills add huytr91/unassume -a antigravity
 ```
 
-## Cài thủ công theo host
+## Manual install per host
 
-Giải nén `unassume-skill.zip` sẽ được thư mục `unassume/`. Với các host dạng
-thư mục, thả nguyên thư mục đó vào đúng vị trí:
+Unzipping `unassume-skill.zip` gives you the `unassume/` folder. For
+folder-based hosts, drop that whole folder into the right location:
 
-| Host | Cấp project | Cấp cá nhân (mọi project) |
+| Host | Project level | Personal level (all projects) |
 |---|---|---|
 | Claude Code | `.claude/skills/unassume/` | `~/.claude/skills/unassume/` |
-| Codex | `.agents/skills/unassume/` | `~/.agents/skills/unassume/` (một số bản dùng `~/.codex/skills/`) |
-| Cursor | `.agents/skills/unassume/` hoặc `.cursor/skills/unassume/` | `~/.agents/skills/unassume/` hoặc `~/.cursor/skills/unassume/` |
-| Antigravity | `<project>/.agents/skills/unassume/` (bản cũ `.agent/skills/` vẫn được hỗ trợ) | `~/.gemini/config/skills/unassume/` (app/CLI/IDE cùng đọc; IDE bản cũ dùng `~/.gemini/antigravity/skills/`) |
+| Codex | `.agents/skills/unassume/` | `~/.agents/skills/unassume/` (some builds use `~/.codex/skills/`) |
+| Cursor | `.agents/skills/unassume/` or `.cursor/skills/unassume/` | `~/.agents/skills/unassume/` or `~/.cursor/skills/unassume/` |
+| Antigravity | `<project>/.agents/skills/unassume/` (older `.agent/skills/` still supported) | `~/.gemini/config/skills/unassume/` (app/CLI/IDE all read it; older IDE builds use `~/.gemini/antigravity/skills/`) |
 | GitHub Copilot | `.agents/skills/unassume/` | `~/.agents/skills/unassume/` |
 
-`.agents/skills/` là vị trí canonical — Codex, Cursor, Copilot và
-Antigravity cùng đọc; Cursor còn đọc thêm `.claude/skills/` và
-`.codex/skills/` để tương thích.
+`.agents/skills/` is the canonical location — Codex, Cursor, Copilot, and
+Antigravity all read it; Cursor additionally reads `.claude/skills/` and
+`.codex/skills/` for compatibility.
 
-Ví dụ, cho Codex/Cursor/Copilot/Antigravity ở cấp project:
+Example, for Codex/Cursor/Copilot/Antigravity at project level:
 
 ```bash
 unzip unassume-skill.zip -d .agents/skills/
 # -> .agents/skills/unassume/SKILL.md ...
 ```
 
-Cho Claude Code:
+For Claude Code:
 
 ```bash
 unzip unassume-skill.zip -d .claude/skills/
 ```
 
-Cách kích hoạt sau khi cài thư mục: skill tự nạp theo `description` khi brief
-thiếu chi tiết (xem mục "Cách dùng hằng ngày" ở cuối). Riêng Codex có thể gọi
-tường minh bằng `$unassume`.
+How activation works after a folder install: the skill loads itself by its
+`description` when a brief is underspecified (see "Everyday use" at the end).
+Codex can also be invoked explicitly with `$unassume`.
 
 ### Claude (claude.ai / Claude desktop)
 
-Không dùng thư mục: vào **Customize → Skills → Upload a skill**, upload file
-zip của thư mục skill (`unassume-skill.zip`). Tính năng Skills tuỳ plan —
-plan chưa có Skills thì dùng đường ChatGPT fallback bên dưới với custom GPT
-tương tự (dán `SKILL.md` vào Instructions, upload file trong `scripts/` làm
-Knowledge, bật Code Interpreter).
+No folder involved: go to **Customize → Skills → Upload a skill** and upload
+the skill folder's zip (`unassume-skill.zip`). The Skills feature depends on
+your plan — plans without Skills can use the ChatGPT fallback below with a
+custom GPT in the same way (paste `SKILL.md` into Instructions, upload the
+`scripts/` files as Knowledge, enable Code Interpreter).
 
 ### ChatGPT
 
-Skills trên ChatGPT hiện có ở các plan **Business / Enterprise / Healthcare /
-Edu** (workspace phải bật Skills): vào **Plugins → Skills → Create → Upload
-from your computer**, upload file zip của thư mục skill. Codex dùng chung
-Plugin Directory với ChatGPT.
+Skills in ChatGPT are currently available on **Business / Enterprise /
+Healthcare / Edu** plans (Skills must be enabled in the workspace): go to
+**Plugins → Skills → Create → Upload from your computer** and upload the
+skill folder's zip. Codex shares the Plugin Directory with ChatGPT.
 
-Plan chưa có Skills thì dùng **fallback custom GPT**:
+Plans without Skills use the **custom-GPT fallback**:
 
-1. Tạo custom GPT, dán toàn bộ nội dung `SKILL.md` vào mục **Instructions**.
-2. Upload các file trong `scripts/` (và `schema/` nếu muốn) vào mục
+1. Create a custom GPT and paste the entire contents of `SKILL.md` into
+   **Instructions**.
+2. Upload the files in `scripts/` (and `schema/` if you like) into
    **Knowledge**.
-3. Bật **Code Interpreter** để GPT chạy được validator bằng Python.
+3. Enable **Code Interpreter** so the GPT can run the validator in Python.
 
-> Fallback này là **tầng mềm thuần tuý**: không có hook cổng cứng, không có gì
-> khoá được hành động thực thi — GPT làm theo instruction đến đâu hay đến đó.
-> Muốn cổng cứng thật, dùng Claude Code (có hook mẫu) hoặc host thư mục +
-> validator `--gate` chạy trước khi thực thi.
+> This fallback is a **purely soft layer**: no hard gate hook, nothing that
+> can block an execution action — the GPT follows the instructions as far as
+> it follows them. For a real hard gate, use Claude Code (hook sample
+> included) or a folder-based host plus the validator `--gate` run before
+> executing.
 
-## Đăng ký cổng thực thi cho Claude Code (tuỳ chọn nhưng nên có)
+## Registering the execution gate for Claude Code (optional but recommended)
 
-Tầng skill + validator chạy được ngay khi cài. Muốn cổng **cứng** — hook
-khoá tool call `Bash` nguy hiểm (push, deploy, `rm`, cron, publish…) khi
-ledger còn slot `S` chưa chốt — thì đăng ký hook:
+The skill layer + validator work as soon as the skill is installed. For a
+**hard** gate — a hook that blocks dangerous `Bash` tool calls (push, deploy,
+`rm`, cron, publish…) while the ledger still has unconfirmed type-`S`
+slots — register the hook:
 
-1. Mở file `hooks/claude-code-settings.example.json` trong thư mục skill,
-   thay `/ABSOLUTE/PATH/TO` bằng đường dẫn tuyệt đối thật tới thư mục
-   `unassume/` đã cài.
-2. Gộp snippet `hooks` đó vào `.claude/settings.json` của project (hoặc
-   `~/.claude/settings.json` nếu muốn áp mọi project).
-3. Ledger mặc định được tìm ở `<thư mục làm việc>/.unassume/ledger.json`.
-   Nếu để ledger ở chỗ khác, đặt biến môi trường `UNASSUME_LEDGER` trỏ tới
-   file ledger đó.
+1. Open `hooks/claude-code-settings.example.json` in the skill folder and
+   replace `/ABSOLUTE/PATH/TO` with the real absolute path to the installed
+   `unassume/` folder.
+2. Merge that `hooks` snippet into the project's `.claude/settings.json`
+   (or `~/.claude/settings.json` to apply it to every project).
+3. The ledger is looked up by default at
+   `<working directory>/.unassume/ledger.json`. If your ledger lives
+   elsewhere, set the `UNASSUME_LEDGER` environment variable to point at
+   that ledger file.
 
-Hành vi của hook: lệnh `Bash` không thuộc nhóm thực thi → cho qua im lặng;
-lệnh thuộc nhóm thực thi → kiểm ledger, qua cổng thì cho chạy, chưa qua
-(kể cả ledger mất/không hợp lệ — fail-closed) thì trả `permissionDecision:
-"deny"` kèm danh sách slot `S` chưa chốt.
+Hook behavior: a `Bash` command outside the execution group passes through
+silently; a command in the execution group triggers a ledger check — if the
+gate passes it runs, if not (including a missing or invalid ledger —
+fail-closed) it returns `permissionDecision: "deny"` along with the list of
+unconfirmed type-`S` slots.
 
-Host khác Claude Code: không có hook mẫu. Trước hành động thực thi, tự chạy
-validator ở chế độ cổng (xem lệnh `--gate` ở mục kiểm tra dưới đây) — qua
-được (exit 0) mới làm.
+Hosts other than Claude Code: no hook sample. Before an execution action, run
+the validator in gate mode yourself (see the `--gate` command in the check
+section below) — only proceed when it passes (exit 0).
 
-## Kiểm tra sau khi cài
+## Check after installing
 
-Chạy thử trên example đóng gói sẵn — không cần brief thật:
+Try it on the packaged example — no real brief needed:
 
 ```bash
-cd <nơi cài>/unassume/examples/brief-08-backup
+cd <install location>/unassume/examples/brief-08-backup
 python3 ../../scripts/validate_ledger.py \
   --ledger ledger.json --draft draft.md --source prompt.txt
-# kỳ vọng: VALID
+# expected: VALID
 
 python3 ../../scripts/validate_ledger.py \
   --ledger ledger.json --draft draft.md --source prompt.txt --gate
-# kỳ vọng: GATE BLOCKED (exit 3)
+# expected: GATE BLOCKED (exit 3)
 
 cd ../..
 python3 -m unittest discover -s tests
-# kỳ vọng: Ran 9 tests — OK
+# expected: Ran 9 tests — OK
 ```
 
-## Cách dùng hằng ngày
+## Everyday use
 
-Không cần gọi lệnh đặc biệt: khi brief có chi tiết bị thiếu mà agent sắp
-phải tự điền (build, viết spec/plan/flow, cấu hình, copy…), skill tự kích
-hoạt theo `description` của nó. Agent sẽ:
+No special command needed: when a brief is missing details the agent is
+about to fill in itself (building, writing a spec/plan/flow, configs,
+copy…), the skill activates by its `description`. The agent will:
 
-1. Ra nháp ngay, chỗ tự điền có nhãn `[ASSUMED]` / `[UNDECIDED]`.
-2. Ghi ledger vào `.unassume/ledger.json` trong thư mục làm việc và tự chạy
-   validator trước khi trình nháp.
-3. Khi sắp thực thi hành động không quay đầu được, chạy validator `--gate`;
-   nếu bị chặn, nó trình các slot `S` chưa quyết để bạn chốt, cập nhật
-   ledger rồi mới chạy tiếp.
+1. Draft immediately, with self-filled details labeled `[ASSUMED]` /
+   `[UNDECIDED]`.
+2. Write the ledger to `.unassume/ledger.json` in the working directory and
+   run the validator itself before presenting the draft.
+3. Before an irreversible execution action, run the validator `--gate`; if
+   blocked, it presents the undecided type-`S` slots for you to confirm,
+   updates the ledger, and only then proceeds.
