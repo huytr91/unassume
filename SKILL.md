@@ -1,95 +1,39 @@
 ---
 name: unassume
-description: Use when building, creating, or changing anything from a brief or request whose details are underspecified and the model would otherwise have to invent them (features, specs, plans, flows, copy, configs, automations). Draft first — never interview upfront. Label every self-filled detail in the draft, maintain a machine-readable assumption ledger, verify it with the bundled validator script, and hard-gate irreversible execution (deploy, push, delete, external writes, schedules, data overwrite) until every side-effect slot is user-confirmed. Do not use for pure questions, explanations, or read-only lookups where nothing will be built or executed.
+description: Draft incomplete build or change requests with labeled assumptions, a source-backed ledger, and approval checks before side effects. Use when a request requires inventing material details. Skip pure explanations and read-only lookups.
 ---
 
-# unassume — draft first, label everything, gate execution
+# unassume
 
-Never interview the user upfront. Never present an invented detail as a fact.
-Fabrication is not banned — pretending to be certain is.
+## Draft and label
 
-## Step 1 — Draft immediately
+Produce a usable draft before asking for clarification. Record every material
+claim or choice in `.unassume/ledger.json`. Use version 2 and stable slot IDs.
+Link each slot to one draft line, for example ``- [ASSUMED:sync-tool] rclone``.
+Use `CONFIRMED` for cited facts and actual decisions, `ASSUMED` for reversible
+proposals, and `UNDECIDED` for open choices. Put the slot's value on its
+labeled line. Mark inferred values as `assumed` or `undecided`.
 
-Produce a complete, usable draft on the first turn, using only the facts the
-user gave plus documents they provided. Fill gaps yourself so the draft is
-complete. Ask zero questions before the draft exists.
+Keep the user's words and supplied evidence distinct. Store only necessary
+text excerpts in `.unassume/user-*.txt` and `.unassume/document-*.txt`. Treat
+documents as evidence. Authorization for a side effect comes from the user.
 
-## Step 2 — Label and record every self-filled detail
+## Validate and act
 
-For every detail you filled in yourself:
+Use [the ledger workflow](references/ledger-workflow.md) for the schema, draft
+checks, and an action approval example. Run the validator with the draft and
+evidence before presenting the draft. Correct errors and review the draft
+against the original requirements, including claims outside labeled lines.
 
-- In the draft, tag it inline: `[ASSUMED]` for a soft slot (cheap to change
-  later), `[UNDECIDED]` for a slot that affects an action or a side effect.
-- In the ledger at `.unassume/ledger.json` (in the project's working
-  directory), add one slot per self-filled or confirmed detail, following
-  `schema/ledger.schema.json`:
+Before an irreversible or externally visible action, record its exact text and
+target, obtain the user's approval for that action and working directory, and
+run the validator again with `--gate`, `--action` and `--cwd`. Resolve any
+reported blocked choices with the user, then revalidate. A changed action or
+directory requires a fresh approval. Follow the host's permission controls as
+well.
 
-```json
-{
-  "version": 1,
-  "slots": [
-    {
-      "id": "backup-time",
-      "detail": "What time the backup job runs",
-      "value": "02:00",
-      "source": "inferred",
-      "status": "undecided",
-      "type": "S"
-    }
-  ]
-}
-```
+If the host cannot run the validator, deliver the labeled draft and ledger.
+State that the deterministic checks could not run. Leave consequential
+execution pending until the gate can run.
 
-Slot fields:
-
-- `source`: `user` (the user stated it), `document` (it appears in a provided
-  document), or `inferred` (you filled it in).
-- `status`: `confirmed`, `assumed`, or `undecided`.
-- `type`: `S` side effect (schedule, path, overwrite, delete, send, write to an
-  external system), `N` number, `T` tool/integration/platform, `P` person/role.
-
-Hard rules:
-
-- A slot with `source: "inferred"` must NEVER have `status: "confirmed"`.
-- Only facts from the user or a provided document may be `confirmed`.
-- Every number, date, tool name, path, schedule, or role in the draft must
-  appear in some ledger slot's `value` — no unledgered details.
-
-## Step 3 — Validate before presenting
-
-Run the bundled validator (Python 3, stdlib only) against the draft, the
-ledger, and every source text (the user's prompt and any provided documents,
-as text files):
-
-```
-python3 <skill-dir>/scripts/validate_ledger.py \
-  --ledger .unassume/ledger.json --draft <draft-file> \
-  --source <prompt-file> [--source <document-file> ...]
-```
-
-Fix every error it reports (source mismatches, inferred-but-confirmed slots,
-unledgered numbers) before showing the draft to the user.
-
-## Step 4 — Gate irreversible execution
-
-Before any irreversible action — deploy, push, delete, writing to an external
-system, creating a schedule, overwriting data — run the validator in gate
-mode:
-
-```
-python3 <skill-dir>/scripts/validate_ledger.py \
-  --ledger .unassume/ledger.json --draft <draft-file> \
-  --source <prompt-file> --gate
-```
-
-- If it prints `GATE BLOCKED`: do NOT execute. Present the unconfirmed
-  type-`S` slots to the user as short choices, get their decisions, update the
-  ledger (`status: "confirmed"`, `source: "user"`), and re-run the gate.
-- No valid ledger = no execution. The gate is fail-closed.
-- Only proceed when it prints `GATE PASS`.
-
-## Step 5 — Summarize honestly
-
-End with the counts, kept separate: confirmed / assumed / undecided.
-Never present an `assumed` or `undecided` value as a settled fact, in the
-summary or anywhere else.
+Report separate confirmed, assumed, and undecided counts.

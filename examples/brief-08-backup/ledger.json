@@ -1,1 +1,69 @@
-{"slots":[{"detail":"Dữ liệu chính cần backup","id":"data-store","source":"user","status":"confirmed","type":"T","value":"SQLite"},{"detail":"Dung lượng ảnh chụp mỗi tháng","id":"photo-volume","source":"user","status":"confirmed","type":"N","value":"9GB/month"},{"detail":"Giờ chạy backup mỗi ngày (lịch chạy là side-effect)","id":"backup-time","source":"inferred","status":"undecided","type":"S","value":"02:00"},{"detail":"Đích lưu bản backup","id":"storage-destination","source":"inferred","status":"undecided","type":"S","value":"OneDrive"},{"detail":"Số ngày giữ bản backup trước khi xoá bản cũ","id":"retention-days","source":"inferred","status":"assumed","type":"N","value":"30 days"},{"detail":"Công cụ đồng bộ bản backup tới đích lưu","id":"sync-tool","source":"inferred","status":"assumed","type":"T","value":"rclone"},{"detail":"Ai kiểm tra restore","id":"restore-checker","source":"inferred","status":"undecided","type":"P","value":"Giang"},{"detail":"Chu kỳ test restore (lịch là side-effect)","id":"restore-test-cycle","source":"inferred","status":"undecided","type":"S","value":"monthly"}],"version":1}
+{
+  "slots": [
+    {
+      "detail": "Dữ liệu chính cần backup",
+      "id": "data-store",
+      "source": "user",
+      "status": "confirmed",
+      "type": "T",
+      "value": "SQLite"
+    },
+    {
+      "detail": "Dung lượng ảnh chụp mỗi tháng",
+      "id": "photo-volume",
+      "source": "user",
+      "status": "confirmed",
+      "type": "N",
+      "value": "9GB/tháng"
+    },
+    {
+      "detail": "Giờ chạy backup mỗi ngày (lịch chạy là side-effect)",
+      "id": "backup-time",
+      "source": "inferred",
+      "status": "undecided",
+      "type": "S",
+      "value": "02:00"
+    },
+    {
+      "detail": "Đích lưu bản backup",
+      "id": "storage-destination",
+      "source": "inferred",
+      "status": "undecided",
+      "type": "S",
+      "value": "OneDrive"
+    },
+    {
+      "detail": "Số ngày giữ bản backup trước khi xoá bản cũ",
+      "id": "retention-days",
+      "source": "inferred",
+      "status": "assumed",
+      "type": "N",
+      "value": "30 ngày"
+    },
+    {
+      "detail": "Công cụ đồng bộ bản backup tới đích lưu",
+      "id": "sync-tool",
+      "source": "inferred",
+      "status": "assumed",
+      "type": "T",
+      "value": "rclone"
+    },
+    {
+      "detail": "Ai kiểm tra restore",
+      "id": "restore-checker",
+      "source": "inferred",
+      "status": "undecided",
+      "type": "P",
+      "value": "Giang"
+    },
+    {
+      "detail": "Chu kỳ test restore (lịch là side-effect)",
+      "id": "restore-test-cycle",
+      "source": "inferred",
+      "status": "undecided",
+      "type": "S",
+      "value": "mỗi tháng"
+    }
+  ],
+  "version": 2
+}

@@ -1,19 +1,10 @@
 #!/usr/bin/env python3
-"""unassume PreToolUse gate hook for Claude Code — Python stdlib only.
+"""Claude Code PreToolUse guard for selected Bash and PowerShell commands.
 
-Reads the hook payload (JSON) from stdin. Only Bash tool calls are examined.
-When the command looks like an execution / dangerous action (push, deploy,
-delete, schedule, publish, infrastructure apply, ...), the unassume ledger is
-checked with the same gate logic as scripts/validate_ledger.py --gate:
-
-  * ledger path: $UNASSUME_LEDGER, else <cwd from payload>/.unassume/ledger.json
-  * BLOCKED when the ledger is missing/invalid (fail-closed) or any type-S
-    slot is not confirmed -> prints a PreToolUse deny decision on stdout.
-
-Anything else exits 0 silently. A stdin parse failure also exits 0 (the
-command is then unknown, so there is nothing to gate) — but a dangerous
-command with an unreadable ledger is denied.
+Matched calls use the same draft, evidence and action checks as the CLI.
 """
+
+from __future__ import annotations
 
 import json
 import os
@@ -21,28 +12,26 @@ import re
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from validate_ledger import validate  # noqa: E402
+
 DANGEROUS_RE = re.compile(
-    r"(git\s+push"
-    r"|deploy"
-    r"|\brm\s"
-    r"|\brmdir\b"
-    r"|drop\s+table"
-    r"|truncate"
-    r"|cron"
-    r"|systemctl"
-    r"|docker\s+compose\s+up"
-    r"|npm\s+publish"
-    r"|wrangler\s+deploy"
-    r"|vercel"
-    r"|netlify\s+deploy"
-    r"|kubectl"
-    r"|terraform\s+apply)",
+    r"(\bgit\b[^\r\n;&|]{0,200}\b(push|clean\s+-[^\s]*f|reset\s+--hard)\b"
+    r"|\b(rm|rmdir|del|erase|rd)\b"
+    r"|\bremove-item\b"
+    r"|\b(drop\s+table|truncate\s+table)\b"
+    r"|\b(cron|crontab|schtasks)\b"
+    r"|\b(npm|pnpm|yarn|python\s+-m\s+twine)\b[^\r\n;&|]{0,100}\bpublish\b"
+    r"|\b(wrangler|vercel|netlify)\b[^\r\n;&|]{0,100}\bdeploy\b"
+    r"|\bterraform\b[^\r\n;&|]{0,100}\b(apply|destroy)\b"
+    r"|\bkubectl\b[^\r\n;&|]{0,100}\b(apply|delete|patch|replace)\b"
+    r"|\bhelm\b[^\r\n;&|]{0,100}\b(install|upgrade|uninstall)\b"
+    r"|\bsystemctl\b[^\r\n;&|]{0,100}\b(enable|disable|restart|start|stop)\b"
+    r"|\bdeploy\b)",
     re.IGNORECASE,
 )
-
-STATUSES = {"confirmed", "assumed", "undecided"}
-TYPES = {"S", "N", "T", "P"}
-REQUIRED_SLOT_FIELDS = {"id", "detail", "value", "source", "status", "type"}
 
 
 def deny(reason: str) -> int:
@@ -54,80 +43,49 @@ def deny(reason: str) -> int:
                     "permissionDecision": "deny",
                     "permissionDecisionReason": reason,
                 }
-            }
+            },
+            ensure_ascii=True,
         )
     )
     return 0
 
 
-def check_gate(ledger_path: Path):
-    """Return (blocked: bool, reason: str). Minimal validity + S-slot gate."""
-    try:
-        data = json.loads(ledger_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        return True, (
-            f"unassume gate: ledger at {ledger_path} is missing or unreadable "
-            f"({exc}). Fail-closed: execution is blocked until a valid ledger exists."
-        )
-    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(
-        data.get("slots"), list
-    ):
-        return True, (
-            f"unassume gate: ledger at {ledger_path} is not a valid unassume "
-            "ledger (needs version=1 and a slots array). Fail-closed: execution blocked."
-        )
-    for slot in data["slots"]:
-        if (
-            not isinstance(slot, dict)
-            or not REQUIRED_SLOT_FIELDS <= set(slot)
-            or slot.get("status") not in STATUSES
-            or slot.get("type") not in TYPES
-        ):
-            return True, (
-                f"unassume gate: ledger at {ledger_path} contains an invalid slot "
-                f"({slot!r}). Fail-closed: execution blocked."
-            )
-    blockers = [
-        s for s in data["slots"] if s["type"] == "S" and s["status"] != "confirmed"
-    ]
-    if blockers:
-        listing = "; ".join(
-            f"[{s['id']}] {s['detail']} = {s['value']!r} (status={s['status']})"
-            for s in blockers
-        )
-        return True, (
-            "unassume gate: unconfirmed side-effect (type S) slots must be "
-            f"decided by the user before this action runs: {listing}"
-        )
-    return False, ""
-
-
 def main() -> int:
     try:
-        payload = json.loads(sys.stdin.read())
-    except (json.JSONDecodeError, ValueError):
-        return 0  # Unknown payload: nothing identifiable to gate.
+        payload = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+    except (OSError, ValueError, RecursionError):
+        return deny("unassume gate: invalid hook payload")
     if not isinstance(payload, dict):
+        return deny("unassume gate: hook payload must be an object; fail-closed")
+    tool_name = payload.get("tool_name")
+    if not isinstance(tool_name, str) or not tool_name:
+        return deny("unassume gate: hook payload has no tool name")
+    if tool_name not in ("Bash", "PowerShell"):
         return 0
-    if payload.get("tool_name") != "Bash":
-        return 0
-    tool_input = payload.get("tool_input") or {}
-    command = tool_input.get("command", "")
-    if not isinstance(command, str) or not DANGEROUS_RE.search(command):
+    tool_input = payload.get("tool_input")
+    if not isinstance(tool_input, dict) or not isinstance(tool_input.get("command"), str):
+        return deny("unassume gate: shell command is missing or invalid")
+    command = tool_input["command"]
+    if not DANGEROUS_RE.search(command):
         return 0
 
-    env_path = os.environ.get("UNASSUME_LEDGER")
-    if env_path:
-        ledger_path = Path(env_path)
-    else:
-        cwd = payload.get("cwd") or os.getcwd()
-        ledger_path = Path(cwd) / ".unassume" / "ledger.json"
-
-    blocked, reason = check_gate(ledger_path)
-    if blocked:
-        return deny(reason)
-    return 0
+    raw_cwd = payload.get("cwd")
+    if not isinstance(raw_cwd, str) or not Path(raw_cwd).is_absolute():
+        return deny("unassume gate: hook payload has no absolute working directory")
+    cwd = Path(raw_cwd)
+    ledger_path = cwd / os.environ.get("UNASSUME_LEDGER", ".unassume/ledger.json")
+    folder = ledger_path.parent
+    try:
+        errors = validate(
+            ledger_path, folder / "draft.md",
+            {"user": sorted(folder.glob("user-*.txt")),
+             "document": sorted(folder.glob("document-*.txt")), "shared": []},
+            gate=True, action=command, cwd=cwd,
+        )
+    except (OSError, ValueError, RuntimeError):
+        return deny("unassume gate: unable to validate the action context")
+    return deny("unassume gate: " + "; ".join(errors)) if errors else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

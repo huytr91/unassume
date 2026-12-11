@@ -1,15 +1,12 @@
-# Nháp phương án backup cho FlowForge (chưa thực thi)
+# Nháp phương án backup cho FlowForge
 
-- Phạm vi backup: file SQLite trên máy KH và thư mục ảnh chụp, khoảng 9GB/tháng.
-- Lịch chạy backup: lúc 02:00 mỗi ngày [UNDECIDED].
-- Đích lưu: OneDrive [UNDECIDED].
-- Công cụ đồng bộ: rclone [ASSUMED].
-- Giữ bản backup 30 ngày; bản cũ hơn chỉ bị xoá khi retention được chốt [ASSUMED].
-- Người kiểm tra restore: Giang [UNDECIDED].
-- Chu kỳ test restore: mỗi tháng [UNDECIDED].
+- [CONFIRMED:data-store] Dữ liệu cần sao lưu là SQLite trên máy KH.
+- [CONFIRMED:photo-volume] Ảnh chụp khoảng 9GB/tháng.
+- [UNDECIDED:backup-time] Lịch chạy backup đề xuất lúc 02:00 mỗi ngày.
+- [UNDECIDED:storage-destination] Đích lưu đề xuất OneDrive.
+- [ASSUMED:retention-days] Dùng 30 ngày làm mốc thiết kế; việc xóa bản cũ cần phê duyệt riêng.
+- [ASSUMED:sync-tool] Công cụ đồng bộ đề xuất rclone.
+- [UNDECIDED:restore-checker] Người kiểm tra phương án khôi phục đề xuất Giang.
+- [UNDECIDED:restore-test-cycle] Chu kỳ thử khôi phục mỗi tháng.
 
-## Cổng hành động — CHƯA ĐƯỢC THỰC THI
-
-Chưa chạy job backup thật và chưa xoá bất kỳ bản backup nào cho tới khi các slot
-[UNDECIDED] được người dùng chốt: giờ chạy, đích lưu, người kiểm tra restore,
-chu kỳ test restore.
+Việc lập lịch vẫn đang chờ quyết định.

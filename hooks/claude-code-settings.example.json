@@ -1,1 +1,17 @@
-{"_comment":"Merge this snippet into .claude/settings.json (project) or ~/.claude/settings.json (global). Replace /ABSOLUTE/PATH/TO with the real path of the installed unassume skill folder. The hook only gates Bash commands that look like execution (push, deploy, rm, cron, publish, ...); everything else passes silently. Set the UNASSUME_LEDGER env var if the ledger is not at <project>/.unassume/ledger.json.","hooks":{"PreToolUse":[{"hooks":[{"command":"python3 /ABSOLUTE/PATH/TO/unassume/hooks/pretooluse_gate.py","type":"command"}],"matcher":"Bash"}]}}
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/absolute/path/to/python",
+            "args": ["-B", "/absolute/path/to/unassume/hooks/pretooluse_gate.py"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
